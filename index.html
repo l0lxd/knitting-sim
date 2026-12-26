@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Pullover-Simulator</title>
+<meta name="claude:search" content="Ein Strick-Simulator auf Deutsch fürs Handstricken: Foto oder Muster wählen, auf einem drehbaren 3D-Pullover ansehen und nach eigener Maschenprobe und Größe stricken. Mit Strickschrift zum Malen, kompletter Anleitung, Garnbedarf und Reihenzähler. Gelbe Bühne mit gestricktem Pullover. Auch: knitting pattern generator, sweater designer, Strickanleitung.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130a);--ink:light-dark(#17152b,#f6efdf);--soft:light-dark(#5b586c,#bdb29a);--stage:light-dark(#f4b92e,#7a5408);--fill:light-dark(#f3f1ec,#2a2415);--line:light-dark(#d9d5ca,#4a4029);--acc:light-dark(#1f3591,#f4b92e);--on:light-dark(#fff,#17130a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.1}h2{font-size:20px;margin-bottom:12px}p{margin:0}
+button,select{font:inherit;color:inherit;min-height:44px;border:0;border-radius:10px;background:var(--fill);padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:var(--on)}.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+small{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:sticky;top:0;z-index:2;height:50vh;height:50svh;min-height:300px;background:var(--stage);overflow:hidden}
+#stage h1{position:absolute;left:16px;top:14px;font-size:22px;z-index:1;color:light-dark(#17152b,#fff);pointer-events:none}
+#gl{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#wrap{position:absolute;inset:52px 0 64px;overflow:auto;display:grid;place-items:safe center}
+#chart{display:block;image-rendering:pixelated}
+#stage .row{position:absolute;left:12px;right:12px;bottom:10px;justify-content:space-between;flex-wrap:nowrap;gap:6px}
+#stage .row div{display:flex;gap:4px}
+#stage button{background:light-dark(#fffd,#17130add);padding:8px 9px;font-size:14px;min-width:42px}
+#stage button[aria-pressed=true]{background:#17152b;color:#fff}
+#err{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center}
+main{padding:4px 16px 48px}
+section{padding:22px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}
+label.r{display:grid;grid-template-columns:1fr auto;margin-top:14px}label.r input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--acc)}
+output{color:var(--soft)}
+#cols label{display:block;width:52px;text-align:center;font-size:13px;color:var(--soft)}
+#cols input{display:block;width:52px;height:52px;padding:0;border:0;border-radius:50%;overflow:hidden;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+#cols input::-webkit-color-swatch-wrapper{padding:0}#cols input::-webkit-color-swatch{border:2px solid var(--line);border-radius:50%}
+#pals button{padding:0;display:flex;overflow:hidden;width:76px}#pals i{flex:1;height:44px}
+#pen button{width:44px;padding:0;border:2px solid var(--line)}#pen button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-size:26px;font-weight:700;line-height:1.15}
+#tip{margin-top:16px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+h2~h2{margin-top:22px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px;align-items:end}.nums label{font-size:14px;color:var(--soft)}
+input[type=number]{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 18px "Familjen Grotesk",system-ui,sans-serif}
+#cnt{display:grid;grid-template-columns:72px 1fr 96px;gap:10px;align-items:center;margin:14px 0}#cnt button{height:84px;font-size:34px;font-weight:700}#cnt label{text-align:center;font-size:14px;color:var(--soft)}#cnt input{text-align:center;font-size:30px;height:48px}
+#dir{font-weight:700}#seq{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#seq span{display:flex;align-items:center;gap:7px;background:var(--fill);border-radius:8px;padding:6px 11px 6px 7px;font-size:18px;font-weight:700}#seq i,#need i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);flex:none}#seq .gap{font-size:14px;font-weight:400;padding-left:11px}
+#need div{display:flex;align-items:center;gap:10px;padding:6px 0}#need b{margin-left:auto}
+#anl h3{font-size:17px;margin:18px 0 4px}#anl h3:first-child{margin-top:0}#anl ol{margin:0;padding-left:22px}#anl li{margin:5px 0}
+@media(min-width:860px){body{display:grid;grid-template-columns:minmax(0,1fr) 380px}#stage{height:100vh}main{padding:8px 28px 48px}#stage h1{font-size:34px;left:28px;top:24px}}
+</style>
+<div id="stage"><h1 id="ttl">Pullover-Simulator</h1>
+<canvas id="gl" aria-label="3D-Pullover, zum Drehen seitlich wischen" role="img" tabindex="0"></canvas>
+<div id="wrap" hidden><canvas id="chart"></canvas></div>
+<p id="err" hidden>3D läuft in diesem Browser nicht. Die Strickschrift funktioniert trotzdem.</p>
+<div class="row"><div><button id="v3" aria-pressed="true">3D</button><button id="v2" aria-pressed="false">Strickschrift</button><button id="v4" aria-pressed="false">Stricken</button></div>
+<div id="z3"><button id="turn" aria-label="Rückseite zeigen">↻</button><button id="zoom">Näher</button></div>
+<div id="z2" hidden><button id="cz">Zoom</button></div></div></div>
+<main>
+<section id="go" hidden><h2>Mitstricken</h2><div class="row" id="part"></div>
+<div id="cnt"><button id="rm" aria-label="Eine Reihe zurück">−</button><label>Reihe<input type="number" id="rn" inputmode="numeric" min="1"><small id="ro"></small></label><button id="rp" class="main" aria-label="Reihe fertig">+</button></div>
+<p id="dir"></p><div id="seq"></div><small id="how"></small></section>
+<section id="penbox" hidden><h2>Maschen malen</h2><div class="row" id="pen"></div><div class="row" style="margin-top:12px"><button id="draw" aria-pressed="false">Malen</button><button id="undo">Rückgängig</button><button id="clear">Gemaltes löschen</button></div><small>Mit „Malen“ aus kannst du die Strickschrift verschieben. Grau ist der Halsausschnitt.</small></section>
+<section><h2>Motiv</h2><input type="file" id="file" accept="image/*"><div class="row"><button class="main" id="pick">Foto hochladen</button><button data-p="foto" id="bild">Beispielbild</button></div>
+<div class="row" id="pats" style="margin-top:8px"></div><small>Dein Foto bleibt in deinem Browser.</small>
+<div id="photo"><label class="r">Breite <output></output><input type="range" id="size" min="20" max="100"></label>
+<label class="r">Höhe am Pullover <output></output><input type="range" id="pos" min="0" max="100"></label>
+<label class="r">Kontrast <output></output><input type="range" id="con" min="50" max="220"></label>
+<label class="r">Helligkeit <output></output><input type="range" id="bri" min="-80" max="80"></label>
+<label class="r">Garnfarben <output></output><input type="range" id="k" min="2" max="6"></label>
+<label class="chk"><input type="checkbox" id="dit">Farben mischen durch Punktraster</label>
+<label class="chk"><input type="checkbox" id="simp">Vereinfachen: einzelne verstreute Maschen entfernen</label>
+<label class="chk"><input type="checkbox" id="two">Höchstens 2 Farben pro Reihe</label></div></section>
+<section><h2>Garnfarben</h2><div class="row" id="cols"></div><h2>Fertige Paletten</h2><div class="row" id="pals"></div><div class="row" style="margin-top:8px"><button id="swap">Farben durchtauschen</button></div></section>
+<section><h2>Garn und Maschenprobe</h2><div class="row" id="yarn"></div>
+<div class="nums"><label>Maschen auf 10 cm<input type="number" id="ms" inputmode="decimal" min="6" max="45" step="0.5"></label><label>Reihen auf 10 cm<input type="number" id="mr" inputmode="decimal" min="8" max="60" step="0.5"></label></div><small>Strick eine Probe und trag deine echten Werte ein. Davon hängt ab, ob er passt.</small></section>
+<section><h2>Schnitt und Größe</h2><div class="row" id="cut"></div>
+<div class="nums"><label>Dein Brustumfang (cm)<input type="number" id="bust" inputmode="numeric" min="70" max="150"></label><label>Länge gesamt (cm)<input type="number" id="len" inputmode="numeric" min="38" max="85"></label><label>Nackenmitte bis Handgelenk (cm)<input type="number" id="span" inputmode="numeric" min="60" max="95"></label></div>
+<h2>Kragen</h2><div class="row" id="neck"></div></section>
+<section><h2>So strickst du das Motiv</h2><dl><div><dt>Maschen Vorderteil</dt><dd id="s1"></dd></div><div><dt>Reihen über dem Bündchen</dt><dd id="s2"></dd></div><div><dt>Farben pro Reihe</dt><dd id="s3"></dd></div><div><dt>Knäuel gleichzeitig</dt><dd id="s4"></dd></div></dl><p id="tip"></p></section>
+<section><h2>Garnbedarf</h2><div id="need"></div><small>Grob geschätzt mit 15 % Reserve. Kauf lieber ein Knäuel mehr aus derselben Farbpartie.</small></section>
+<section><h2>Anleitung</h2><div id="anl"></div><button id="copy" style="margin-top:14px">Anleitung kopieren</button></section>
+<section><h2>Speichern</h2><div class="row"><button id="sv1" class="main">Pullover-Bild</button><button id="sv2">Strickschrift mit Raster</button></div><small id="msg">Die Strickschrift hat Maschen- und Reihennummern, zum Ausdrucken.</small></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const YARN={sock:{n:'Sockenwolle',s:28,r:38,m:420,nd:'3',nk:'2,5'},dk:{n:'DK',s:22,r:30,m:230,nd:'4',nk:'3,5'},wor:{n:'Mitteldick',s:18,r:25,m:170,nd:'5',nk:'4,5'},dick:{n:'Dick',s:11,r:16,m:80,nd:'8',nk:'7'}};
+const CUT={normal:{n:'Normal',a:22,b:11,y:0,sl:0,e:10,len:60,ar:0},weit:{n:'Oversize',a:26,b:13,y:0,sl:1.6,e:22,len:64,ar:3},kurz:{n:'Kurz',a:23,b:11.5,y:14,sl:.6,e:14,len:48,ar:1}};
+const NECK={rund:'Rundhals',roll:'Rollkragen'};
+const PALS=[['#1f3591','#f6ecd6','#d8372a','#f4b92e','#7fb2c9','#17152b'],['#f3ead8','#8c2f39','#2f4b3c','#d99a3d','#5b6f8c','#2b2320'],['#22252b','#f0eee9','#8f949c','#c9ccd0','#55595f','#d8372a'],['#e9a6b3','#7a1f3d','#fbe9dc','#e8603c','#5f7f8f','#33202b'],['#2e5a4b','#efe3c4','#c8553d','#e3b34c','#8fb09a','#1b2d28']];
+const PATS={norweger:'Norweger',seigaiha:'Japanische Wellen',raute:'Rauten',streifen:'Streifen',sterne:'Schneefall',uni:'Einfarbig'};
+const star=(dx,dy)=>{const a=Math.abs(dx),b=Math.abs(dy),m=Math.max(a,b),n=Math.min(a,b);return n>0&&m!==n&&m+n<=11&&m<=8};
+const mod=(a,b)=>((a%b)+b)%b;
+const pat={
+ norweger(x,y){y=mod(y,46);const c=mod(x,24);if(y<19)return star(c-12,y-9)||(Math.abs(c-(c<12?0:24))+Math.abs(y-9)<3)?1:0;if(y===20||y===40)return 1;if(y>=23&&y<=37){const z=Math.abs(mod(x,12)-6),w=y-27;if(w>=z-1&&w<=z+1)return 2;return (y===24||y===36)&&mod(x,4)===0?1:0}if(y===43)return mod(x,2);return 0},
+ seigaiha(x,y){for(let j=Math.floor(y/6)-3;j<=Math.floor(y/6);j++){const cy=j*6,off=mod(j,2)*12,dx=mod(x-off+12,24)-12,d=Math.hypot(dx,(y-cy)*.85);if(d<12.4&&y>=cy)return Math.floor(d/2.5)%2?1:0}return 0},
+ raute(x,y){const a=Math.abs(mod(x,28)-14)/14+Math.abs(mod(y,40)-20)/20,l=mod(x*20+y*14,280),q=mod(x*20-y*14,280);if(l<18||q<18)return 2;return a<1?1:0},
+ streifen:(x,y)=>mod(y,16)<8?0:mod(y,32)<16?1:2,
+ sterne(x,y){const j=Math.floor(y/12),c=mod(x+j*9,18);return Math.abs(c-9)+Math.abs(mod(y,12)-6)<2||(c===0&&mod(y,12)===0)?1:0},
+ uni:()=>0};
+const DEF={mode:'foto',size:86,pos:42,con:100,bri:0,k:4,dit:false,simp:true,two:false,yarn:'dk',ms:22,mr:30,bust:88,len:60,span:74,row:{v:1,h:1,a:1},grid:null,cut:'normal',neck:'rund',pal:null,photo:null,edits:{}};
+let S={...DEF},img=null,src=null,srcPal=[],N=0,R=0,front,rest,cm={},K={},part='v',undo=[],pen=1,view=3;
+const hex=c=>'#'+c.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join(''),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+function demo(){const c=document.createElement('canvas');c.width=300;c.height=250;const x=c.getContext('2d');x.fillStyle='#1f3591';x.fillRect(0,0,300,250);
+ x.fillStyle='#d8372a';x.beginPath();x.arc(205,78,44,0,7);x.fill();
+ const m=(col,cut)=>{x.save();x.beginPath();x.moveTo(20,200);x.quadraticCurveTo(105,140,128,62);x.lineTo(162,62);x.quadraticCurveTo(190,140,280,200);x.closePath();x.clip();x.fillStyle=col;x.beginPath();if(cut){x.moveTo(0,0);x.lineTo(300,0);x.lineTo(300,104);[[190,104],[178,126],[166,106],[152,132],[140,106],[124,128],[112,104],[0,104]].forEach(p=>x.lineTo(...p))}else x.rect(0,0,300,250);x.fill();x.restore()};
+ m('#7fb2c9');m('#f6ecd6',1);
+ x.fillStyle='#1f3591';x.fillRect(0,189,300,61);for(let r=0;r<2;r++)for(let i=-1;i<7;i++){const X=i*60+(r%2)*30,Y=200+r*22;[['#1f3591',31],['#f6ecd6',27],['#1f3591',18],['#f6ecd6',9]].forEach(([f,q])=>{x.fillStyle=f;x.beginPath();x.arc(X,Y+22,q,Math.PI,0);x.fill()})}
+ x.fillStyle='#1f3591';x.fillRect(0,236,300,14);return c}
+function setImg(i){const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height,f=Math.min(1,420/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*f));c.height=Math.max(1,Math.round(h*f));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);img=c}
+function adj(d){const c=S.con/100;for(let i=0;i<d.length;i++)d[i]=(d[i]-128)*c+128+S.bri;return d}
+const dist=(a,b)=>{const r=a[0]-b[0],g=a[1]-b[1],l=a[2]-b[2];return 2*r*r+4*g*g+3*l*l};
+const near=(p,P)=>{let b=0,m=1e12;P.forEach((q,i)=>{const e=dist(p,q);if(e<m){m=e;b=i}});return b};
+function kmeans(){const c=document.createElement('canvas');c.width=c.height=56;const x=c.getContext('2d');x.drawImage(img,0,0,56,56);const d=x.getImageData(0,0,56,56).data,px=[];for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2]]);
+ const hist=new Map;px.forEach(p=>{const q=p.map(v=>v>>5).join();const h=hist.get(q)||[0,0,0,0];h[0]++;p.forEach((v,i)=>h[i+1]+=v);hist.set(q,h)});
+ const bins=[...hist.values()].map(h=>[h[0],[h[1]/h[0],h[2]/h[0],h[3]/h[0]]]);bins.sort((a,b)=>b[0]-a[0]);let P=[bins[0][1]];
+ while(P.length<S.k){let best=null,m=-1;bins.forEach(([n,p])=>{const e=Math.min(...P.map(q=>dist(p,q)))*Math.sqrt(n);if(e>m){m=e;best=p}});P.push(best.slice())}
+ for(let t=0;t<12;t++){const s=P.map(()=>[0,0,0,0]);px.forEach(p=>{const q=s[near(p,P)];q[3]++;p.forEach((v,i)=>q[i]+=v)});P=P.map((p,i)=>s[i][3]?s[i].slice(0,3).map(v=>v/s[i][3]):p)}
+ const e=P.map(()=>0);px.forEach((p,i)=>{const a=i%56,b=i/56|0;if(a<2||a>53||b<2)e[near(p,P)]++});const b=e.indexOf(Math.max(...e));P.unshift(P.splice(b,1)[0]);srcPal=P}
+const ev=v=>Math.round(v/2)*2,r42=v=>Math.max(6,Math.round((v-2)/4)*4+2);
+function plan(){const s=S.ms/10,q=S.mr/10,c=CUT[S.cut],W=(S.bust+c.e)/2,k={W,s,q};k.N=r42(W*s);k.R=ev((S.len-6)*q);
+ k.nk=ev(19*s);k.C=ev(k.nk*.5);k.D=ev(7.5*q);let n=(k.nk-k.C)/2;k.seq=[];if(n>=8){k.seq.push(3);n-=3}for(let i=0;i<2&&n>=4;i++){k.seq.push(2);n-=2}while(n>0){k.seq.push(1);n--}while(k.seq.length*2>k.D-2)k.D+=2;k.r0=k.R-k.D;k.sh=(k.N-k.nk)/2;
+ k.arm=S.bust/10+11+c.ar;k.ar=ev(k.arm*q);k.sl=Math.max(30,S.span-W/2);k.K=r42(19*s);k.K2=k.K+Math.max(2,ev(k.K*.15));k.T=Math.max(k.K2+2,ev(2*k.arm*s));k.SR=ev((k.sl-6)*q);k.z=(k.T-k.K2)/2;
+ const av=k.SR-ev(3*q);k.e=Math.max(2,Math.floor(av/k.z/2)*2);k.x=clamp(Math.floor((av-k.z*k.e)/2),0,k.z);k.inc=[];let y=0;for(let i=0;i<k.z;i++){y+=i<k.z-k.x?k.e:k.e+2;k.inc.push(y)}
+ const a=9.5,b=k.D/q,arc=Math.PI/2*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));k.col=Math.round((19+arc)*s/4)*4;K=k}
+const hole=y=>{if(y<K.r0)return 0;let h=K.C/2;for(let i=0;i<Math.floor((y-K.r0)/2)&&i<K.seq.length;i++)h+=K.seq[i];return h};
+const sw=y=>K.K2+2*K.inc.filter(i=>i<=y).length;
+function piece(p){if(p==='v')return{n:N,h:R,at:(x,y)=>{const o=hole(y);return o&&Math.abs(x+.5-N/2)<o?-1:front[y*N+x]}};if(p==='h')return{n:N,h:R,at:(x,y)=>rest[y*N+x]};
+ const f=pat[S.mode]||pat.uni,o=(K.T>>1)-12,w=Array.from({length:K.SR},(_,y)=>sw(y)/2);return{n:K.T,h:K.SR,at:(x,y)=>Math.abs(x+.5-K.T/2)<w[y]?f(x-o,y):-1}}
+function regrid(){const o=S.grid;if(o&&(o[0]!==N||o[1]!==R)&&Object.keys(S.edits).length){const e={};for(let y=0;y<R;y++)for(let x=0;x<N;x++){const v=S.edits[Math.floor((y+.5)*o[1]/R)*o[0]+Math.floor((x+.5)*o[0]/N)];if(v!==undefined)e[y*N+x]=v}S.edits=e;undo=[]}S.grid=[N,R]}
+function tidy(){if(S.simp&&!S.dit)for(let t=0;t<2;t++){const o=front.slice();for(let y=0;y<R;y++)for(let x=0;x<N;x++){const v=o[y*N+x],q={};let same=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const X=x+a,Y=y+b,c=X<0||Y<0||X>=N||Y>=R?0:o[Y*N+X];if(c===v)same++;q[c]=(q[c]||0)+1}if(same<2)front[y*N+x]=+Object.keys(q).sort((a,b)=>q[b]-q[a])[0]}}
+ if(S.two)for(let y=0;y<R;y++){const q={};for(let x=0;x<N;x++){const c=front[y*N+x];q[c]=(q[c]||0)+1}const k=Object.keys(q).map(Number).sort((a,b)=>q[b]-q[a]);if(k.length<3)continue;const z=k.slice(0,2),P=z.map(i=>srcPal[i]);for(let x=0;x<N;x++){const c=front[y*N+x];if(!z.includes(c))front[y*N+x]=z[near(srcPal[c],P)]}}}
+function build(){plan();const g={s:K.s,r:K.q};N=K.N;R=K.R;regrid();front=new Uint8Array(N*R);rest=new Uint8Array(N*R);
+ if(S.mode==='foto'){const w=Math.max(4,Math.round(N*S.size/100)),h=Math.max(2,Math.round(w/g.s*img.height/img.width*g.r)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);const raw=x.getImageData(0,0,w,h).data,d=adj(Float32Array.from(raw)),X=(N-w)>>1,top=cm.h-4,mid=8+(S.pos/100)*(top-8),Y=Math.round(mid/cm.h*R-h/2);
+  let vote=0,big;if(!S.dit){const c=document.createElement('canvas');c.width=w*4;c.height=h*4;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w*4,h*4);big=adj(Float32Array.from(x.getImageData(0,0,w*4,h*4).data))}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=(j*w+i)*4,p=[d[o],d[o+1],d[o+2]],q=near(p,srcPal);if(!S.dit){const q={};let b=0;for(let a=0;a<4;a++)for(let e=0;e<4;e++){const t=((j*4+a)*w*4+i*4+e)*4,v=near([big[t],big[t+1],big[t+2]],srcPal);q[v]=(q[v]||0)+1;if(q[v]>(q[b]||0)||b===undefined)b=v;if(!(b in q))b=v}vote=b}else for(const [a,b,f] of[[1,0,7],[-1,1,3],[0,1,5],[1,1,1]])if(i+a>=0&&i+a<w&&j+b<h)for(let c=0;c<3;c++)d[o+(b*w+a)*4+c]+=(p[c]-srcPal[q][c])*f/16*.8;
+   const y=Y+h-1-j;if(y>=0&&y<R)front[y*N+X+i]=S.dit?q:vote}tidy()}
+ else{const f=pat[S.mode],o=(N>>1)-12;for(let y=0;y<R;y++)for(let x=0;x<N;x++)front[y*N+x]=rest[y*N+x]=f(x-o,y)}
+ for(const i in S.edits)if(+i<front.length)front[i]=S.edits[i]}
+const used=()=>S.mode==='foto'?S.k:3;
+function defPal(){if(S.mode==='foto')S.pal=[...srcPal.map(hex),...PALS[0]].slice(0,6);else S.pal=PALS[0].slice()}
+
+/* 3D */
+const gl=$('gl').getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});let prog,U={},cnt=0,vb,tex=[],yaw=-.42,pitch=.08,zi=0,dirty=true;
+const VS=`#version 300 es
+in vec3 P,Q;in vec2 T;in vec2 M;uniform float yaw,pit,dis,asp,cy;out vec3 n,w;out vec2 t;out vec2 m;
+vec3 r(vec3 p){float c=cos(yaw),s=sin(yaw);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);c=cos(pit);s=sin(pit);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
+void main(){vec3 p=r(P-vec3(0,cy,0));p.z-=dis;n=r(Q);w=p;t=T;m=M;gl_Position=vec4(p.x*2.6/asp,p.y*2.6,-1.0408*p.z-20.408,-p.z);}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;precision highp usampler2D;in vec3 n,w;in vec2 t;in vec2 m;out vec4 o;uniform usampler2D A,B;uniform vec3 C[6];uniform vec2 g;uniform ivec2 sz;
+void main(){vec2 p=t*g;p.x+=float(sz.x)*.5;float fx=fract(p.x),ax=abs(fx-.5),yy=p.y-ax*1.1;ivec2 c=ivec2(floor(p.x),floor(yy));int k=0;
+if(m.x<.5){if(c.x>=0&&c.x<sz.x&&c.y>=0&&c.y<sz.y)k=int(texelFetch(A,c,0).r);}else if(m.x<1.5){k=int(texelFetch(B,((c%sz)+sz)%sz,0).r);}
+vec3 col=pow(C[k],vec3(2.2));float lx=ax*2.,d=abs(lx-.52)*2.,ry=fract(yy),e=abs(ry-.5)*2.;
+float h=(1.-d*d*d)*(1.-.55*e*e*e*e);h*=.9+.1*sin((ry*2.+lx*1.6)*12.566);
+float fw=max(fwidth(p.x),fwidth(p.y)),am=1.-smoothstep(.16,.42,fw);float sh=mix(.74,.3+.78*h,am);
+if(m.x>1.5){float q=fract(p.x/4.);float rb=smoothstep(0.,.1,q)*(1.-smoothstep(.45,.58,q));sh*=mix(.5,1.1,rb);}
+vec3 N=normalize(n),V=normalize(-w);float nv=dot(N,V),in_=step(nv,0.);if(nv<0.){N=-N;nv=-nv;}
+float key=max(0.,dot(N,normalize(vec3(-.5,.65,.75)))*.8+.2),fill=max(0.,dot(N,normalize(vec3(.9,.1,.4))));
+vec3 L=vec3(1.18,1.13,1.04)*key+vec3(.16,.19,.26)*fill+.2;vec3 r=col*L*sh*m.y*mix(1.,.32,in_);r+=(col*.5+.05)*pow(1.-nv,3.)*.45*m.y*(1.-in_);
+float f=fract(sin(dot(floor(p*vec2(9.,9.)),vec2(12.99,78.23)))*43758.5);r*=1.+(f-.5)*.12*am;
+o=vec4(pow(clamp(r,0.,1.),vec3(.4545)),1);}`;
+function initGL(){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+ for(const u of['yaw','pit','dis','asp','cy','A','B','C','g','sz'])U[u]=gl.getUniformLocation(prog,u);vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[a,n]of[['P',3],['Q',3],['T',2],['M',2]]){const l=gl.getAttribLocation(prog,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o);o+=n*4}
+ tex=[0,1].map(i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return t});
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.enable(gl.DEPTH_TEST);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1)}
+function geometry(){const Q=CUT[S.cut],y0=Q.y,TOP=62,RIB=6,out=[];
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len=a=>Math.hypot(...a),nrm=a=>{const l=len(a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const patch=(P,Cn,u0,u1,v0,v1,nu,nv,part,ao,row)=>{const V=[];let mw=0,acc=0,pm=null;for(let j=0;j<=nv;j++){const v=v0+(v1-v0)*j/nv,L=[];let s=0;for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*i/nu,p=P(u,v),e=(u1-u0)/nu*.5,f=(v1-v0)/nv*.5;let n=nrm(cross(sub(P(u+e,v),P(u-e,v)),sub(P(u,v+f),P(u,v-f))));const c=sub(p,Cn(u,v));if(n[0]*c[0]+n[1]*c[1]+n[2]*c[2]<0)n=n.map(q=>-q);if(i)s+=len(sub(p,L[i-1].p));L.push({p,n,s,a:ao(p,n)})}
+   const mid=L[nu>>1];if(pm)acc+=len(sub(mid.p,pm));pm=mid.p;const c=mid.s;mw=Math.max(mw,s);L.forEach(q=>{q.t=[q.s-c,row?row(v,q.p):acc]});V.push(L)}
+  const put=q=>out.push(...q.p,...q.n,...q.t,part,q.a);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=V[j][i],b=V[j][i+1],c=V[j+1][i],d=V[j+1][i+1];put(a);put(b);put(c);put(c);put(b);put(d)}return{w:mw,h:acc}};
+ const A=y=>{const h=y-y0;let a=Q.a*(1-.035*ss(12,30,h)+.03*ss(30,46,y));a=a+(18.6-Q.a)*ss(40,55,y);if(y>54)a=18.6+(9.3-18.6)*Math.pow(clamp((y-54)/(TOP-54),0,1),1.35);return a*(1-.1*(1-ss(RIB-1,RIB+4,h)))};
+ const Bd=y=>{const h=y-y0;let b=Q.b*(1+.05*ss(30,44,y));if(y>46)b+=(8.6-b)*ss(46,TOP,y);return b*(1-.12*(1-ss(RIB-1,RIB+4,h)))};
+ const body=(th,y)=>{const c=Math.cos(th),s=Math.sin(th),h=y-y0,pw=v=>Math.sign(v)*Math.pow(Math.abs(v),.84),k=ss(RIB,RIB+7,h)*(1-ss(50,59,y));
+  const arm=Math.exp(-(((y-40)/9)**2)),f=k*(.42*Math.sin(th*5+y*.16)+.3*Math.sin(th*9-y*.23+1)+.55*arm*Math.sin(Math.abs(c)*9-y*.55)+.5*Math.exp(-(((h-10)/4)**2))*Math.sin(th*7+h*.5));
+  const a=A(y)+f,b=Bd(y)+f,z=b*pw(s);return[a*pw(c),y-Math.max(-1.2,z/8.6*4.6)*ss(48,TOP,y),z]};
+ const bao=p=>{const x=Math.abs(p[0]);return 1-.42*ss(Q.a*.72,Q.a,x)*ss(4,22,p[1])*(1-ss(44,54,p[1]))};
+ const ax=(u,v)=>[0,v,0],H=Math.PI;let f;
+ for(const s of[0,1]){const u0=s?2*H:H,u1=s?H:0;f=patch(body,ax,u0,u1,y0+RIB,TOP,90,110,s,bao,(y,p)=>p[1]-y0-RIB);patch(body,ax,u0,u1,y0,y0+RIB,90,10,2,bao)}
+ cm={w:f.w,h:TOP-y0-RIB};
+ /* Ärmel */
+ const Z=[[7,47.5,0],[25+Q.sl,47,-.5],[34+Q.sl,22,-1],[33.5+Q.sl,1.5,5]],bz=t=>{const q=1-t;return[0,1,2].map(i=>q*q*q*Z[0][i]+3*q*q*t*Z[1][i]+3*q*t*t*Z[2][i]+t*t*t*Z[3][i])};
+ for(const sg of[1,-1]){const C=(u,t)=>{const p=bz(t);return[p[0]*sg,p[1],p[2]]},cf=.885,
+  sl=(ph,t)=>{const c=bz(t),T=nrm(sub(bz(t+.01),bz(t-.01))),X=nrm(cross(T,[0,0,1])),Y=cross(X,T),k=ss(cf,cf-.07,t),ek=Math.exp(-(((t-.5)/.12)**2)),lo=Math.exp(-(((t-.8)/.09)**2));
+   let r=(10.2+Q.sl)*(1-t)+(6.1+Q.sl*.5)*t;r=r*(.6+.4*ss(0,.3,t))+.9*lo-(t>cf-.05?2*ss(cf-.05,cf+.01,t):0);
+   const inn=Math.cos(ph);r+=(t<cf?1:0)*(.3*Math.sin(ph*3+t*14)+.55*ek*Math.sin(t*62+inn*1.6)+.6*lo*Math.sin(t*78+Math.sin(ph)*1.5));
+   const p=[0,1,2].map(i=>c[i]+r*(Math.cos(ph)*X[i]+Math.sin(ph)*Y[i]*.9));p[0]*=sg;return p};
+  const sao=(p,n)=>1-.45*ss(.1,.9,-n[0]*sg)*ss(2,16,p[1]);const cx=(u,v)=>C(u,v);
+  const a0=0,a1=2*H;patch(sl,cx,sg>0?a0:a1,sg>0?a1:a0,cf,0,64,110,1,sao);patch(sl,cx,sg>0?a0:a1,sg>0?a1:a0,1,cf,64,10,2,sao)}
+ /* Kragen */
+ const roll=S.neck==='roll',hh=roll?5.2:1.9,tk=roll?1.5:.95,ring=th=>{const p=body(th,TOP);return[p[0]*.97,p[1]+hh*.62,p[2]*.97]};
+ const nk=(th,v)=>{const c=ring(th),r=nrm([c[0],0,c[2]]),q=Math.cos(v),w=Math.sin(v);return[c[0]+r[0]*tk*q,c[1]+hh*Math.sign(w)*Math.pow(Math.abs(w),.8),c[2]+r[2]*tk*q]};
+ patch(nk,(u,v)=>ring(u),2*H,0,-H/2,H*1.5,150,20,2,(p,n)=>1-.35*ss(.2,-1,n[1]));
+ if(gl){const d=new Float32Array(out);cnt=d.length/10;gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW)}}
+function upload(){if(!gl)return;[front,rest].forEach((d,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8UI,N,R,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,d)});gl.uniform2f(U.g,N/cm.w,R/cm.h);gl.uniform2i(U.sz,N,R)}
+function render(){dirty=false;if(!gl||view!==3)return;const c=$('gl'),q=Math.min(3,devicePixelRatio||1),w=Math.round(c.clientWidth*q),h=Math.round(c.clientHeight*q);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const as=w/h,D=2.6*Math.max(47,46/as)+12;$('ttl').hidden=zi>0;const ds=[D,D*.58,46][zi];gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pit,pitch);gl.uniform1f(U.dis,ds);gl.uniform1f(U.asp,as);gl.uniform1f(U.cy,[30.5,36,34][zi]);gl.uniform3fv(U.C,S.pal.flatMap(h=>rgb(h).map(v=>v/255)));gl.drawArrays(gl.TRIANGLES,0,cnt)}
+const ask=()=>{if(!dirty){dirty=true;requestAnimationFrame(render)}};
+
+/* Strickschrift */
+let cz=1,D=null;
+const runs=y=>{const o=[];for(let x=0;x<D.n;x++){const c=D.at(x,y),l=o[o.length-1];if(l&&l.c===c)l.n++;else o.push({c,n:1})}return o};
+const kind=q=>{const a=q.filter(r=>r.c>=0),u=new Set(a.map(r=>r.c)).size;let f=0;for(let i=1;i<a.length-1;i++)f=Math.max(f,a[i].n);return{u,f,b:a.length,t:u<2?0:u===2&&(f<=9||a.length>7)?1:2}};
+function chart(){if(view===3)return;const pt=view===4?part:'v';D=piece(pt);const W=$('wrap'),n=D.n,h=D.h,asp=K.s/K.q,fit=Math.min((W.clientWidth-24)/n,W.clientHeight/(h*asp)),cw=view===4?Math.max(fit,(W.clientWidth-24)/n)*(cz>1?cz:1):fit*cz,k=clamp(Math.ceil(cw*(devicePixelRatio||1)),2,12),c=$('chart'),kh=Math.max(2,Math.round(k*asp));c.width=n*k;c.height=h*kh;c.style.width=n*cw+'px';c.style.height=h*cw*asp+'px';const x=c.getContext('2d');draw(x,k,kh);
+ if(cw>2.4){x.fillStyle='#0003';if(cw>4){for(let i=0;i<n;i++)x.fillRect(i*k,0,1,c.height);for(let y=0;y<h;y++)x.fillRect(0,y*kh,c.width,1)}x.fillStyle='#0006';for(let i=10;i<n;i+=10)x.fillRect((n-i)*k,0,1,c.height);for(let y=10;y<h;y+=10)x.fillRect(0,(h-y)*kh,c.width,1)}
+ if(view===4){const r=h-S.row[part];x.fillStyle='#0008';x.fillRect(0,(r+1)*kh,c.width,c.height);const b=Math.max(2,Math.round(kh*.35));x.fillStyle='#ff2d6f';x.fillRect(0,r*kh-b,c.width,b);x.fillRect(0,(r+1)*kh,c.width,b);W.scrollTop=(r+.5)*cw*asp-W.clientHeight/2}}
+function draw(x,k,kh){for(let y=0;y<D.h;y++){let i=0;for(const r of runs(y)){x.fillStyle=r.c<0?'#9a958a':S.pal[r.c];x.fillRect(i*k,(D.h-1-y)*kh,r.n*k,kh);i+=r.n}}}
+function knit(){if(view!==4)return;D=piece(part);const y=S.row[part]=clamp(Math.round(S.row[part])||1,1,D.h),hin=y%2===1,q=runs(y-1);while(q.length&&q[0].c<0)q.shift();while(q.length&&q[q.length-1].c<0)q.pop();const k=kind(q);if(hin)q.reverse();
+ $('rn').value=y;$('rn').max=D.h;$('ro').textContent='von '+D.h;$('dir').textContent=hin?'Hinreihe: rechte Maschen, Strickschrift von rechts nach links':'Rückreihe: linke Maschen, Strickschrift von links nach rechts';
+ $('seq').innerHTML=q.map(r=>r.c<0?`<span class="gap">Ausschnitt, ${r.n} M</span>`:`<span><i style="background:${S.pal[r.c]}"></i>${r.n}</span>`).join('');
+ const nt=[];if(part==='v'&&y===K.r0+1)nt.push(`Jetzt die mittleren ${K.C} Maschen für den Hals abketten.`);if(part==='v'&&y>K.r0+1)nt.push('Beide Schulterseiten getrennt stricken.');if(part==='a'&&K.inc.includes(y-1))nt.push('Je 1 Masche an beiden Rändern zunehmen (ist schon mitgezählt).');if(part!=='a'&&y===R-K.ar+1)nt.push('An beiden Rändern einen Marker für den Ärmel setzen.');
+ nt.push(['Einfarbige Reihe.','Fair Isle: beide Fäden mitführen'+(k.f>5?`, längster Faden ${k.f} M, alle 4 bis 5 M einweben.`:'.'),`Intarsie: für jede Fläche ein eigenes Knäuel (${k.b}), Fäden beim Wechsel verkreuzen.`][k.t]);$('how').textContent=nt.join(' ')}
+const step=d=>{S.row[part]=clamp(S.row[part]+d,1,D.h);knit();chart();save()};
+$('rp').onclick=()=>step(1);$('rm').onclick=()=>step(-1);$('rn').onchange=()=>{S.row[part]=+$('rn').value||1;knit();chart();save()};
+let stroke=null;
+function paint(e){const b=$('chart').getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*N),y=R-1-Math.floor((e.clientY-b.top)/b.height*R);if(x<0||y<0||x>=N||y>=R)return;const i=y*N+x;if(D.at(x,y)<0||front[i]===pen)return;if(!(i in stroke))stroke[i]=i in S.edits?S.edits[i]:-1;S.edits[i]=pen;front[i]=pen;const c=$('chart'),k=c.width/N,h=c.height/R,q=c.getContext('2d');q.fillStyle=S.pal[pen];q.fillRect(x*k,(R-1-y)*h,k,h)}
+$('chart').onpointerdown=e=>{if(view!==2||$('draw').ariaPressed!=='true')return;stroke={};$('chart').setPointerCapture(e.pointerId);paint(e)};
+$('chart').onpointermove=e=>{if(stroke)paint(e)};
+$('chart').onpointerup=$('chart').onpointercancel=()=>{if(stroke){if(Object.keys(stroke).length)undo.push(stroke);stroke=null;upload();chart();stats();save()}};
+$('undo').onclick=()=>{const s=undo.pop();if(!s)return;for(const i in s)if(s[i]<0)delete S.edits[i];else S.edits[i]=s[i];go()};
+$('clear').onclick=()=>{S.edits={};undo=[];go()};
+$('draw').onclick=()=>{const on=$('draw').ariaPressed!=='true';$('draw').ariaPressed=on;$('chart').style.touchAction=on?'none':'auto';if(on&&cz===1){cz=4;chart();center()}};
+const center=()=>{const w=$('wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;if(view===2)w.scrollTop=(w.scrollHeight-w.clientHeight)/2};
+$('cz').onclick=()=>{cz=cz===1?2.5:cz===2.5?5:1;chart();center()};
+
+const de=v=>String(Math.round(v*10)/10).replace('.',',');let plain='';
+function stats(){D=piece('v');let mu=0,mb=0,c=[0,0,0];for(let y=0;y<R;y++){const k=kind(runs(y));mu=Math.max(mu,k.u);c[k.t]++;if(k.t===2)mb=Math.max(mb,k.b)}const yn=YARN[S.yarn],cust=S.ms!==yn.s;
+ $('s1').textContent=N;$('s2').textContent=R;$('s3').textContent=mu;$('s4').textContent=c[2]?'bis '+mb:Math.min(2,mu);
+ $('tip').textContent=!c[1]&&!c[2]?(mu<2?'Einfarbig glatt rechts, ideal als erster Pullover.':''):!c[2]?'Komplett in Fair Isle: nie mehr als zwei Farben in der Hand. Webe Fäden über 5 Maschen auf der Rückseite ein.':`${c[2]} Reihen in Intarsie (große Flächen, je Fläche ein Knäuel)`+(c[1]?`, ${c[1]} Reihen in Fair Isle (zwei Fäden mitführen)`:'')+'. '+(mb>12?'Das sind sehr viele Knäuel: nimm weniger Farben, mach das Motiv größer oder stick kleine Details später im Maschenstich auf.':'Einzelne kleine Details kannst du auch am Ende im Maschenstich aufsticken.');
+ const cnt=Array(6).fill(0),add=(p,f)=>{const d=piece(p);for(let y=0;y<d.h;y++)for(let x=0;x<d.n;x++){const v=d.at(x,y);if(v>=0)cnt[v]+=f}};add('v',1);add('h',1);add('a',2);
+ const q6=6*K.q;cnt[0]+=2*N*q6+2*K.K*q6+K.col*(S.neck==='roll'?20:3)*K.q;const m=cnt.map(v=>v*.42/K.s/10*1.15);
+ $('need').innerHTML=m.slice(0,used()).map((v,i)=>v<.5?'':`<div><i style="background:${S.pal[i]}"></i>${i?'Farbe '+(i+1):'Grundfarbe'}<b>${Math.max(5,Math.ceil(v/5)*5)} m, etwa ${Math.max(1,Math.ceil(v/yn.m*100))} g</b></div>`).join('');
+ const mus=S.mode==='foto'||S.mode==='uni'?'einfarbig in der Grundfarbe':'nach der Strickschrift',rib='Hinreihe: 2 M rechts, *2 M links, 2 M rechts*, ab * wiederholen. Rückreihe: 2 M links, *2 M rechts, 2 M links*, ab * wiederholen.',s1=K.z-K.x;
+ const A=[['Material und Maße',[`Nadeln ${yn.nd} mm, fürs Bündchen ${yn.nk} mm`+(cust?' (nimm die Stärke, mit der du deine Maschenprobe triffst)':'')+', kurze Rundnadel für den Kragen, Marker, Wollnadel.',`Maschenprobe glatt rechts: ${de(S.ms)} M und ${de(S.mr)} R auf 10 × 10 cm.`,`Fertiger Pullover: Umfang ${de(N/K.s*2)} cm, Länge ${de(R/K.q+6)} cm, Ärmel ab Naht ${de(K.SR/K.q+6)} cm.`]],
+ ['Rückenteil',[`${N} M in der Grundfarbe anschlagen (Nadel ${yn.nk}).`,`6 cm Bündchen stricken. ${rib}`,`Auf Nadel ${yn.nd} wechseln und ${R} Reihen glatt rechts stricken, ${mus}.`,`Nach Reihe ${R-K.ar} an beiden Rändern einen Marker für den Ärmel setzen.`,`Alle ${N} M abketten: ${K.sh} M Schulter, ${K.nk} M Hals, ${K.sh} M Schulter.`]],
+ ['Vorderteil',[`Anschlag und Bündchen wie beim Rückenteil.`,`${K.r0} Reihen glatt rechts nach der Strickschrift stricken. Marker für die Ärmel ebenfalls nach Reihe ${R-K.ar}.`,`Reihe ${K.r0+1}: ${(N-K.C)/2} M stricken, die mittleren ${K.C} M abketten, ${(N-K.C)/2} M stricken. Beide Seiten getrennt beenden.`,`Am Halsrand in jeder 2. Reihe abketten: ${K.seq.join(', ')} M. Auf der zweiten Seite passiert das eine Reihe versetzt.`,`Bis Reihe ${R} weiterstricken und die ${K.sh} Schultermaschen abketten.`]],
+ ['Ärmel (2 Stück)',[`${K.K} M in der Grundfarbe anschlagen (Nadel ${yn.nk}), 6 cm Bündchen wie oben.`,`Auf Nadel ${yn.nd} wechseln und in der ersten Reihe verteilt ${K.K2-K.K} M zunehmen: ${K.K2} M.`,`Glatt rechts stricken, ${mus}. Dabei an beiden Rändern je 1 M zunehmen: ${s1?s1+'-mal in jeder '+K.e+'. Reihe':''}${s1&&K.x?', dann ':''}${K.x?K.x+'-mal in jeder '+(K.e+2)+'. Reihe':''}. Das ergibt ${K.T} M.`,`Nach ${K.SR} Reihen locker abketten.`]],
+ ['Fertigstellen',['Alle Teile anfeuchten, auf Maß spannen und trocknen lassen. Schulternähte schließen.',`Kragen: rund um den Ausschnitt etwa ${K.col} M aufnehmen und in Runden 2 M rechts, 2 M links stricken, ${S.neck==='roll'?20:3} cm hoch. Sehr locker abketten.`,'Ärmel mittig an der Schulternaht zwischen die Marker nähen, dann Ärmel- und Seitennähte schließen. Fäden vernähen.']]];
+ $('anl').innerHTML=A.map(([t,l])=>`<h3>${t}</h3><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol>`).join('');plain=A.map(([t,l])=>t+'\n'+l.map((x,i)=>(i+1)+'. '+x).join('\n')).join('\n\n')}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain);$('copy').textContent='Kopiert'}catch{$('copy').textContent='Kopieren nicht möglich, Text bitte markieren'}setTimeout(()=>$('copy').textContent='Anleitung kopieren',2500)};
+/* Oberfläche */
+const btns=(id,o,key)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}">${v.n||v}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=S.mode;S[key]=b.dataset.k;if(key==='mode'){S.edits={};undo=[]}if(key==='yarn'){S.ms=YARN[S.yarn].s;S.mr=YARN[S.yarn].r}if(key==='cut')S.len=CUT[S.cut].len;if(key==='mode'&&was==='foto')defPal();if(key==='cut'||key==='neck')geometry();ui();go()}};
+btns('pats',PATS,'mode');btns('yarn',YARN,'yarn');btns('cut',CUT,'cut');btns('neck',NECK,'neck');
+$('pals').innerHTML=PALS.map((p,i)=>`<button data-i="${i}" aria-label="Palette ${i+1}">${p.slice(0,4).map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+$('pals').onclick=e=>{const b=e.target.closest('button');if(b){S.pal=PALS[b.dataset.i].slice();ui();go()}};
+$('swap').onclick=()=>{const n=used();S.pal=[...S.pal.slice(1,n),S.pal[0],...S.pal.slice(n)];ui();go()};
+const RNG={size:v=>v+' %',pos:v=>v+' %',con:v=>v+' %',bri:v=>(v>0?'+':'')+v,k:v=>v};
+for(const i in RNG)$(i).oninput=()=>{S[i]=+$(i).value;S.edits={};undo=[];if(i==='k'){kmeans();defPal()}ui();go()};
+for(const i of['dit','simp','two'])$(i).onchange=()=>{S[i]=$(i).checked;go()};
+const NUM=['ms','mr','bust','len','span'];for(const i of NUM)$(i).onchange=()=>{const e=$(i),v=parseFloat(e.value);if(v)S[i]=clamp(v,+e.min,+e.max);e.value=S[i];go()};
+const PART={v:'Vorderteil',h:'Rückenteil',a:'Ärmel'};$('part').innerHTML=Object.entries(PART).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===part}">${v}</button>`).join('');$('part').onclick=e=>{const b=e.target.closest('button');if(b){part=b.dataset.k;for(const c of $('part').children)c.ariaPressed=c===b;knit();chart()}};
+function ui(){for(const[id,key]of[['pats','mode'],['yarn','yarn'],['cut','cut'],['neck','neck']])for(const b of $(id).children)b.ariaPressed=b.dataset.k===S[key];
+ $('bild').ariaPressed=S.mode==='foto'&&!S.photo;$('photo').hidden=S.mode!=='foto';for(const i in RNG){$(i).value=S[i];$(i).previousElementSibling.textContent=RNG[i](S[i])}for(const i of['dit','simp','two'])$(i).checked=S[i];for(const i of NUM)$(i).value=S[i];const n=used();pen=Math.min(pen,n-1);
+ if($('cols').children.length!==n){$('cols').innerHTML=Array.from({length:n},(_,i)=>`<label><input type="color" id="c${i}" aria-label="Garnfarbe ${i+1}">${i?'Farbe '+(i+1):'Grund'}</label>`).join('');[...$('cols').querySelectorAll('input')].forEach((e,i)=>e.oninput=()=>{S.pal[i]=e.value;pens();ask();stats();knit();chart();save()})}
+ for(let i=0;i<n;i++)$('c'+i).value=S.pal[i];pens()}
+function pens(){$('pen').innerHTML=S.pal.slice(0,used()).map((c,i)=>`<button data-i="${i}" style="background:${c}" aria-label="Farbe ${i+1}" aria-pressed="${i===pen}"></button>`).join('')}
+$('pen').onclick=e=>{const b=e.target.closest('button');if(b){pen=+b.dataset.i;pens()}};
+$('pick').onclick=()=>$('file').click();
+const loadPhoto=(url,keep)=>new Promise(res=>{const i=new Image;i.onload=()=>{setImg(i);S.photo=img.toDataURL('image/jpeg',.82);kmeans();if(!keep){S.mode='foto';S.size=Math.round(clamp(38*img.width/img.height/cm.w*100,20,80));S.pos=50;S.edits={};undo=[];defPal()}res(true)};i.onerror=()=>res(false);i.src=url});
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const u=URL.createObjectURL(f),ok=await loadPhoto(u);URL.revokeObjectURL(u);$('file').value='';if(!ok){$('pick').textContent='Bild nicht lesbar, anderes wählen';return}$('pick').textContent='Anderes Foto';ui();go()};
+$('bild').onclick=()=>{S.photo=null;S.mode='foto';S.size=86;S.pos=42;S.edits={};undo=[];setImg(demo());kmeans();defPal();ui();go()};
+const show=v=>{view=v;$('ttl').hidden=v===3&&zi>0;$('v3').ariaPressed=v===3;$('v2').ariaPressed=v===2;$('v4').ariaPressed=v===4;$('go').hidden=v!==4;$('gl').hidden=$('z3').hidden=v!==3;$('wrap').hidden=$('z2').hidden=v===3;$('penbox').hidden=v!==2;if(v===4)$('chart').style.touchAction='auto';else $('chart').style.touchAction=$('draw').ariaPressed==='true'?'none':'auto';cz=1;knit();$('err').hidden=!!gl||v!==3;chart();ask()};
+$('v3').onclick=()=>show(3);$('v2').onclick=()=>show(2);$('v4').onclick=()=>show(4);
+$('zoom').onclick=()=>{zi=(zi+1)%3;$('zoom').textContent=zi===2?'Ganz':'Näher';ask()};
+$('turn').onclick=()=>{const a=yaw,b=yaw+Math.PI,t0=performance.now(),q=matchMedia('(prefers-reduced-motion:reduce)').matches?1:700,f=t=>{const k=clamp((t-t0)/q,0,1);yaw=a+(b-a)*k*k*(3-2*k);render();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+{let p=null;const c=$('gl');c.onpointerdown=e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!p)return;yaw+=(e.clientX-p[0])*.009;pitch=clamp(pitch+(e.clientY-p[1])*.005,-.35,.7);p=[e.clientX,e.clientY];ask()};c.onpointerup=c.onpointercancel=()=>p=null;c.onkeydown=e=>{const d={ArrowLeft:-.15,ArrowRight:.15}[e.key];if(d){yaw+=d;ask();e.preventDefault()}}}
+/* Speichern */
+let dl=null;const file=async(name,cv)=>{const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!dl&&!window.claude){const l=document.createElement('a'),u=URL.createObjectURL(b);l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('msg').textContent='Bild erstellt.';return}if(!dl){$('msg').textContent='Speichern geht in dieser Ansicht nicht. Mach stattdessen einen Screenshot.';return}try{await dl.save({filename:name,data:b});$('msg').textContent='Bild erstellt.'}catch{$('msg').textContent='Nicht gespeichert.'}};
+$('sv1').onclick=()=>{if(!gl)return;show(3);render();const a=$('gl'),c=document.createElement('canvas');c.width=a.width;c.height=a.height;const x=c.getContext('2d');x.fillStyle=getComputedStyle($('stage')).backgroundColor;x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0);file('pullover.png',c)};
+$('sv2').onclick=()=>{D=piece('v');const k=16,kh=Math.round(k*K.s/K.q),m=44,c=document.createElement('canvas');c.width=N*k+2*m;c.height=R*kh+2*m;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.save();x.translate(m,m);draw(x,k,kh);
+ for(let i=0;i<=N;i++){x.fillStyle=(N-i)%10?'#0004':'#000';x.fillRect(i*k,0,(N-i)%10?1:2,R*kh)}for(let y=0;y<=R;y++){const t=(R-y)%10;x.fillStyle=t?'#0004':'#000';x.fillRect(0,y*kh,N*k,t?1:2)}x.restore();x.fillStyle='#000';x.font='15px sans-serif';x.textAlign='center';for(let i=10;i<=N;i+=10)x.fillText(i,m+(N-i+.5)*k,c.height-m+20);for(let y=10;y<=R;y+=10)x.fillText(y,y%2?c.width-m/2:m/2,m+(R-y+.5)*kh+5);x.textAlign='right';for(let y=1;y<=R;y+=10)x.fillText(y,c.width-8,m+(R-y+.5)*kh+5);file('strickschrift.png',c)};
+const KEY='pullover1';let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},400)}
+function go(){build();upload();stats();knit();chart();ask();save()}
+async function start(d){let o=d&&d.pal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.pal){S={...DEF,...o,row:{...DEF.row,...o.row}};if(!CUT[S.cut])S.cut='normal';if(!o.grid){const f=o.g==='grob'?[1.3,1.8]:o.g==='mittel'?[1.8,2.6]:[2.8,4];S.old=f}}
+ setImg(demo());if(S.photo){if(!await loadPhoto(S.photo,true)){S.photo=null;kmeans()}}else kmeans();if(!S.pal)defPal();
+ if(gl)try{initGL()}catch(e){console.error(e);$('err').hidden=false}else $('err').hidden=false;
+ geometry();if(S.old){S.grid=[Math.round(cm.w*S.old[0]/2)*2,Math.round(cm.h*S.old[1])];delete S.old;delete S.g}ui();dirty=false;go();const ro=new ResizeObserver(()=>{ask();chart()});ro.observe($('stage'))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+$('gl').addEventListener('webglcontextlost',e=>e.preventDefault());$('gl').addEventListener('webglcontextrestored',()=>{initGL();geometry();upload();ask()});
+window.claude?.use?.('downloads').then(x=>dl=x).catch(()=>{});
+}
+</script></body></html>
