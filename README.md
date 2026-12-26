@@ -6,6 +6,7 @@ Webseite zum Entwerfen handstrickbarer Pullover: Foto oder Muster wählen, auf e
 - Strickschrift zum Bearbeiten, Export als PNG mit Raster
 - Berechnete Anleitung und Garnbedarf
 - Export als Strickmuster-PDF (A4) mit Titelbild, Schnittmaßen, Anleitung und Strickschrift mit Symbolen
+- Startpullover „Binges“ (Hundemotiv), dazu ein Bergmotiv und mehrere Muster
 - Eigene Vorlagen im Browser, Entwürfe als JSON-Datei sichern und laden
 - Reihenzähler, der pro Reihe Farben, Maschenzahl und Technik (Fair Isle oder Intarsie) zeigt
 
