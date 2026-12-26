@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Pullover-Simulator</title>
-<meta name="claude:search" content="Ein Strick-Simulator auf Deutsch fürs Handstricken: Foto oder Muster wählen, auf einem drehbaren 3D-Pullover ansehen und nach eigener Maschenprobe und Größe stricken. Mit Strickschrift zum Malen, kompletter Anleitung, Garnbedarf und Reihenzähler. Gelbe Bühne mit gestricktem Pullover. Auch: knitting pattern generator, sweater designer, Strickanleitung.">
+<meta name="claude:search" content="Ein Strick-Simulator auf Deutsch fürs Handstricken: Foto oder Muster wählen, auf einem drehbaren 3D-Pullover ansehen und nach eigener Maschenprobe und Größe stricken. Mit PDF-Export als Strickmuster, Strickschrift zum Malen, kompletter Anleitung, Garnbedarf und Reihenzähler. Gelbe Bühne mit gestricktem Pullover. Auch: knitting pattern generator, sweater designer, Strickanleitung.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
 <style>
@@ -41,10 +41,11 @@ output{color:var(--soft)}
 dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-size:26px;font-weight:700;line-height:1.15}
 #tip{margin-top:16px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
+#tpl span{display:flex}#tpl span button:first-child{border-radius:10px 0 0 10px}#tpl span button:last-child{border-radius:0 10px 10px 0;padding:8px 12px;border-left:1px solid var(--line)}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
 h2~h2{margin-top:22px}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 8px;align-items:end}.nums label{font-size:14px;color:var(--soft)}
-input[type=number]{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 18px "Familjen Grotesk",system-ui,sans-serif}
+#tl{display:block;font-size:14px;color:var(--soft);margin-bottom:12px}input[type=number],input[type=text]{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 18px "Familjen Grotesk",system-ui,sans-serif}
 #cnt{display:grid;grid-template-columns:72px 1fr 96px;gap:10px;align-items:center;margin:14px 0}#cnt button{height:84px;font-size:34px;font-weight:700}#cnt label{text-align:center;font-size:14px;color:var(--soft)}#cnt input{text-align:center;font-size:30px;height:48px}
 #dir{font-weight:700}#seq{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#seq span{display:flex;align-items:center;gap:7px;background:var(--fill);border-radius:8px;padding:6px 11px 6px 7px;font-size:18px;font-weight:700}#seq i,#need i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);flex:none}#seq .gap{font-size:14px;font-weight:400;padding-left:11px}
 #need div{display:flex;align-items:center;gap:10px;padding:6px 0}#need b{margin-left:auto}
@@ -72,7 +73,8 @@ input[type=number]{display:block;width:100%;height:46px;margin-top:4px;padding:0
 <label class="r">Garnfarben <output></output><input type="range" id="k" min="2" max="6"></label>
 <label class="chk"><input type="checkbox" id="dit">Farben mischen durch Punktraster</label>
 <label class="chk"><input type="checkbox" id="simp">Vereinfachen: einzelne verstreute Maschen entfernen</label>
-<label class="chk"><input type="checkbox" id="two">Höchstens 2 Farben pro Reihe</label></div></section>
+<label class="chk"><input type="checkbox" id="two">Höchstens 2 Farben pro Reihe</label></div>
+<h2>Deine Vorlagen</h2><div class="row" id="tpl"></div><div class="row" style="margin-top:8px"><button id="tadd">Aktuellen Pullover als Vorlage sichern</button></div><small id="tmsg">Vorlagen merken sich Motiv, Farben, Maße und Gemaltes, nur in diesem Browser.</small></section>
 <section><h2>Garnfarben</h2><div class="row" id="cols"></div><h2>Fertige Paletten</h2><div class="row" id="pals"></div><div class="row" style="margin-top:8px"><button id="swap">Farben durchtauschen</button></div></section>
 <section><h2>Garn und Maschenprobe</h2><div class="row" id="yarn"></div>
 <div class="nums"><label>Maschen auf 10 cm<input type="number" id="ms" inputmode="decimal" min="6" max="45" step="0.5"></label><label>Reihen auf 10 cm<input type="number" id="mr" inputmode="decimal" min="8" max="60" step="0.5"></label></div><small>Strick eine Probe und trag deine echten Werte ein. Davon hängt ab, ob er passt.</small></section>
@@ -82,7 +84,8 @@ input[type=number]{display:block;width:100%;height:46px;margin-top:4px;padding:0
 <section><h2>So strickst du das Motiv</h2><dl><div><dt>Maschen Vorderteil</dt><dd id="s1"></dd></div><div><dt>Reihen über dem Bündchen</dt><dd id="s2"></dd></div><div><dt>Farben pro Reihe</dt><dd id="s3"></dd></div><div><dt>Knäuel gleichzeitig</dt><dd id="s4"></dd></div></dl><p id="tip"></p></section>
 <section><h2>Garnbedarf</h2><div id="need"></div><small>Grob geschätzt mit 15 % Reserve. Kauf lieber ein Knäuel mehr aus derselben Farbpartie.</small></section>
 <section><h2>Anleitung</h2><div id="anl"></div><button id="copy" style="margin-top:14px">Anleitung kopieren</button></section>
-<section><h2>Speichern</h2><div class="row"><button id="sv1" class="main">Pullover-Bild</button><button id="sv2">Strickschrift mit Raster</button></div><small id="msg">Die Strickschrift hat Maschen- und Reihennummern, zum Ausdrucken.</small></section>
+<section><h2>Speichern und drucken</h2><label id="tl">Name deines Strickmusters<input type="text" id="title" maxlength="50" autocomplete="off"></label>
+<div class="row"><button id="pdf" class="main">Strickmuster als PDF</button><button id="sv1">Pullover-Bild</button><button id="sv2">Strickschrift mit Raster</button></div><div class="row" style="margin-top:8px"><button id="jout">Entwurf als Datei sichern</button><button id="jin">Entwurf laden</button><input type="file" id="jf" accept=".json,application/json" hidden></div><small id="msg">Das PDF enthält Titelbild, Maße, Garn, Anleitung und Strickschrift in A4.</small></section>
 </main>
 <script>
 {
@@ -101,7 +104,7 @@ const pat={
  streifen:(x,y)=>mod(y,16)<8?0:mod(y,32)<16?1:2,
  sterne(x,y){const j=Math.floor(y/12),c=mod(x+j*9,18);return Math.abs(c-9)+Math.abs(mod(y,12)-6)<2||(c===0&&mod(y,12)===0)?1:0},
  uni:()=>0};
-const DEF={mode:'foto',size:86,pos:42,con:100,bri:0,k:4,dit:false,simp:true,two:false,yarn:'dk',ms:22,mr:30,bust:88,len:60,span:74,row:{v:1,h:1,a:1},grid:null,cut:'normal',neck:'rund',pal:null,photo:null,edits:{}};
+const DEF={title:'Mein Pullover',mode:'foto',size:86,pos:42,con:100,bri:0,k:4,dit:false,simp:true,two:false,yarn:'dk',ms:22,mr:30,bust:88,len:60,span:74,row:{v:1,h:1,a:1},grid:null,cut:'normal',neck:'rund',pal:null,photo:null,edits:{}};
 let S={...DEF},img=null,src=null,srcPal=[],N=0,R=0,front,rest,cm={},K={},part='v',undo=[],pen=1,view=3;
 const hex=c=>'#'+c.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join(''),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 
@@ -197,8 +200,9 @@ function geometry(){const Q=CUT[S.cut],y0=Q.y,TOP=62,RIB=6,out=[];
  patch(nk,(u,v)=>ring(u),2*H,0,-H/2,H*1.5,150,20,2,(p,n)=>1-.35*ss(.2,-1,n[1]));
  if(gl){const d=new Float32Array(out);cnt=d.length/10;gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW)}}
 function upload(){if(!gl)return;[front,rest].forEach((d,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8UI,N,R,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,d)});gl.uniform2f(U.g,N/cm.w,R/cm.h);gl.uniform2i(U.sz,N,R)}
-function render(){dirty=false;if(!gl||view!==3)return;const c=$('gl'),q=Math.min(3,devicePixelRatio||1),w=Math.round(c.clientWidth*q),h=Math.round(c.clientHeight*q);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const as=w/h,D=2.6*Math.max(47,46/as)+12;$('ttl').hidden=zi>0;const ds=[D,D*.58,46][zi];gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pit,pitch);gl.uniform1f(U.dis,ds);gl.uniform1f(U.asp,as);gl.uniform1f(U.cy,[30.5,36,34][zi]);gl.uniform3fv(U.C,S.pal.flatMap(h=>rgb(h).map(v=>v/255)));gl.drawArrays(gl.TRIANGLES,0,cnt)}
+function render(){dirty=false;if(!gl||view!==3)return;const c=$('gl'),q=Math.min(3,devicePixelRatio||1);$('ttl').hidden=zi>0;frame(Math.round(c.clientWidth*q),Math.round(c.clientHeight*q),yaw,pitch,zi)}
+function frame(w,h,yaw,pitch,zi){const c=$('gl');if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const as=w/h,D=2.6*Math.max(47,46/as)+12;const ds=[D,D*.58,46][zi];gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pit,pitch);gl.uniform1f(U.dis,ds);gl.uniform1f(U.asp,as);gl.uniform1f(U.cy,[30.5,36,34][zi]);gl.uniform3fv(U.C,S.pal.flatMap(h=>rgb(h).map(v=>v/255)));gl.drawArrays(gl.TRIANGLES,0,cnt)}
 const ask=()=>{if(!dirty){dirty=true;requestAnimationFrame(render)}};
 
 /* Strickschrift */
@@ -227,20 +231,20 @@ $('draw').onclick=()=>{const on=$('draw').ariaPressed!=='true';$('draw').ariaPre
 const center=()=>{const w=$('wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;if(view===2)w.scrollTop=(w.scrollHeight-w.clientHeight)/2};
 $('cz').onclick=()=>{cz=cz===1?2.5:cz===2.5?5:1;chart();center()};
 
-const de=v=>String(Math.round(v*10)/10).replace('.',',');let plain='';
+const de=v=>String(Math.round(v*10)/10).replace('.',',');let plain='',DOC={};
 function stats(){D=piece('v');let mu=0,mb=0,c=[0,0,0];for(let y=0;y<R;y++){const k=kind(runs(y));mu=Math.max(mu,k.u);c[k.t]++;if(k.t===2)mb=Math.max(mb,k.b)}const yn=YARN[S.yarn],cust=S.ms!==yn.s;
  $('s1').textContent=N;$('s2').textContent=R;$('s3').textContent=mu;$('s4').textContent=c[2]?'bis '+mb:Math.min(2,mu);
  $('tip').textContent=!c[1]&&!c[2]?(mu<2?'Einfarbig glatt rechts, ideal als erster Pullover.':''):!c[2]?'Komplett in Fair Isle: nie mehr als zwei Farben in der Hand. Webe Fäden über 5 Maschen auf der Rückseite ein.':`${c[2]} Reihen in Intarsie (große Flächen, je Fläche ein Knäuel)`+(c[1]?`, ${c[1]} Reihen in Fair Isle (zwei Fäden mitführen)`:'')+'. '+(mb>12?'Das sind sehr viele Knäuel: nimm weniger Farben, mach das Motiv größer oder stick kleine Details später im Maschenstich auf.':'Einzelne kleine Details kannst du auch am Ende im Maschenstich aufsticken.');
  const cnt=Array(6).fill(0),add=(p,f)=>{const d=piece(p);for(let y=0;y<d.h;y++)for(let x=0;x<d.n;x++){const v=d.at(x,y);if(v>=0)cnt[v]+=f}};add('v',1);add('h',1);add('a',2);
  const q6=6*K.q;cnt[0]+=2*N*q6+2*K.K*q6+K.col*(S.neck==='roll'?20:3)*K.q;const m=cnt.map(v=>v*.42/K.s/10*1.15);
- $('need').innerHTML=m.slice(0,used()).map((v,i)=>v<.5?'':`<div><i style="background:${S.pal[i]}"></i>${i?'Farbe '+(i+1):'Grundfarbe'}<b>${Math.max(5,Math.ceil(v/5)*5)} m, etwa ${Math.max(1,Math.ceil(v/yn.m*100))} g</b></div>`).join('');
+ DOC.m=m;DOC.tip=$('tip').textContent;$('need').innerHTML=m.slice(0,used()).map((v,i)=>v<.5?'':`<div><i style="background:${S.pal[i]}"></i>${i?'Farbe '+(i+1):'Grundfarbe'}<b>${Math.max(5,Math.ceil(v/5)*5)} m, etwa ${Math.max(1,Math.ceil(v/yn.m*100))} g</b></div>`).join('');
  const mus=S.mode==='foto'||S.mode==='uni'?'einfarbig in der Grundfarbe':'nach der Strickschrift',rib='Hinreihe: 2 M rechts, *2 M links, 2 M rechts*, ab * wiederholen. Rückreihe: 2 M links, *2 M rechts, 2 M links*, ab * wiederholen.',s1=K.z-K.x;
  const A=[['Material und Maße',[`Nadeln ${yn.nd} mm, fürs Bündchen ${yn.nk} mm`+(cust?' (nimm die Stärke, mit der du deine Maschenprobe triffst)':'')+', kurze Rundnadel für den Kragen, Marker, Wollnadel.',`Maschenprobe glatt rechts: ${de(S.ms)} M und ${de(S.mr)} R auf 10 × 10 cm.`,`Fertiger Pullover: Umfang ${de(N/K.s*2)} cm, Länge ${de(R/K.q+6)} cm, Ärmel ab Naht ${de(K.SR/K.q+6)} cm.`]],
  ['Rückenteil',[`${N} M in der Grundfarbe anschlagen (Nadel ${yn.nk}).`,`6 cm Bündchen stricken. ${rib}`,`Auf Nadel ${yn.nd} wechseln und ${R} Reihen glatt rechts stricken, ${mus}.`,`Nach Reihe ${R-K.ar} an beiden Rändern einen Marker für den Ärmel setzen.`,`Alle ${N} M abketten: ${K.sh} M Schulter, ${K.nk} M Hals, ${K.sh} M Schulter.`]],
  ['Vorderteil',[`Anschlag und Bündchen wie beim Rückenteil.`,`${K.r0} Reihen glatt rechts nach der Strickschrift stricken. Marker für die Ärmel ebenfalls nach Reihe ${R-K.ar}.`,`Reihe ${K.r0+1}: ${(N-K.C)/2} M stricken, die mittleren ${K.C} M abketten, ${(N-K.C)/2} M stricken. Beide Seiten getrennt beenden.`,`Am Halsrand in jeder 2. Reihe abketten: ${K.seq.join(', ')} M. Auf der zweiten Seite passiert das eine Reihe versetzt.`,`Bis Reihe ${R} weiterstricken und die ${K.sh} Schultermaschen abketten.`]],
  ['Ärmel (2 Stück)',[`${K.K} M in der Grundfarbe anschlagen (Nadel ${yn.nk}), 6 cm Bündchen wie oben.`,`Auf Nadel ${yn.nd} wechseln und in der ersten Reihe verteilt ${K.K2-K.K} M zunehmen: ${K.K2} M.`,`Glatt rechts stricken, ${mus}. Dabei an beiden Rändern je 1 M zunehmen: ${s1?s1+'-mal in jeder '+K.e+'. Reihe':''}${s1&&K.x?', dann ':''}${K.x?K.x+'-mal in jeder '+(K.e+2)+'. Reihe':''}. Das ergibt ${K.T} M.`,`Nach ${K.SR} Reihen locker abketten.`]],
  ['Fertigstellen',['Alle Teile anfeuchten, auf Maß spannen und trocknen lassen. Schulternähte schließen.',`Kragen: rund um den Ausschnitt etwa ${K.col} M aufnehmen und in Runden 2 M rechts, 2 M links stricken, ${S.neck==='roll'?20:3} cm hoch. Sehr locker abketten.`,'Ärmel mittig an der Schulternaht zwischen die Marker nähen, dann Ärmel- und Seitennähte schließen. Fäden vernähen.']]];
- $('anl').innerHTML=A.map(([t,l])=>`<h3>${t}</h3><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol>`).join('');plain=A.map(([t,l])=>t+'\n'+l.map((x,i)=>(i+1)+'. '+x).join('\n')).join('\n\n')}
+ DOC.A=A;$('anl').innerHTML=A.map(([t,l])=>`<h3>${t}</h3><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol>`).join('');plain=A.map(([t,l])=>t+'\n'+l.map((x,i)=>(i+1)+'. '+x).join('\n')).join('\n\n')}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(plain);$('copy').textContent='Kopiert'}catch{$('copy').textContent='Kopieren nicht möglich, Text bitte markieren'}setTimeout(()=>$('copy').textContent='Anleitung kopieren',2500)};
 /* Oberfläche */
 const btns=(id,o,key)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}">${v.n||v}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=S.mode;S[key]=b.dataset.k;if(key==='mode'){S.edits={};undo=[]}if(key==='yarn'){S.ms=YARN[S.yarn].s;S.mr=YARN[S.yarn].r}if(key==='cut')S.len=CUT[S.cut].len;if(key==='mode'&&was==='foto')defPal();if(key==='cut'||key==='neck')geometry();ui();go()}};
@@ -254,7 +258,7 @@ for(const i of['dit','simp','two'])$(i).onchange=()=>{S[i]=$(i).checked;go()};
 const NUM=['ms','mr','bust','len','span'];for(const i of NUM)$(i).onchange=()=>{const e=$(i),v=parseFloat(e.value);if(v)S[i]=clamp(v,+e.min,+e.max);e.value=S[i];go()};
 const PART={v:'Vorderteil',h:'Rückenteil',a:'Ärmel'};$('part').innerHTML=Object.entries(PART).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===part}">${v}</button>`).join('');$('part').onclick=e=>{const b=e.target.closest('button');if(b){part=b.dataset.k;for(const c of $('part').children)c.ariaPressed=c===b;knit();chart()}};
 function ui(){for(const[id,key]of[['pats','mode'],['yarn','yarn'],['cut','cut'],['neck','neck']])for(const b of $(id).children)b.ariaPressed=b.dataset.k===S[key];
- $('bild').ariaPressed=S.mode==='foto'&&!S.photo;$('photo').hidden=S.mode!=='foto';for(const i in RNG){$(i).value=S[i];$(i).previousElementSibling.textContent=RNG[i](S[i])}for(const i of['dit','simp','two'])$(i).checked=S[i];for(const i of NUM)$(i).value=S[i];const n=used();pen=Math.min(pen,n-1);
+ $('bild').ariaPressed=S.mode==='foto'&&!S.photo;$('photo').hidden=S.mode!=='foto';$('title').value=S.title;for(const i in RNG){$(i).value=S[i];$(i).previousElementSibling.textContent=RNG[i](S[i])}for(const i of['dit','simp','two'])$(i).checked=S[i];for(const i of NUM)$(i).value=S[i];const n=used();pen=Math.min(pen,n-1);
  if($('cols').children.length!==n){$('cols').innerHTML=Array.from({length:n},(_,i)=>`<label><input type="color" id="c${i}" aria-label="Garnfarbe ${i+1}">${i?'Farbe '+(i+1):'Grund'}</label>`).join('');[...$('cols').querySelectorAll('input')].forEach((e,i)=>e.oninput=()=>{S.pal[i]=e.value;pens();ask();stats();knit();chart();save()})}
  for(let i=0;i<n;i++)$('c'+i).value=S.pal[i];pens()}
 function pens(){$('pen').innerHTML=S.pal.slice(0,used()).map((c,i)=>`<button data-i="${i}" style="background:${c}" aria-label="Farbe ${i+1}" aria-pressed="${i===pen}"></button>`).join('')}
@@ -269,16 +273,79 @@ $('zoom').onclick=()=>{zi=(zi+1)%3;$('zoom').textContent=zi===2?'Ganz':'Näher';
 $('turn').onclick=()=>{const a=yaw,b=yaw+Math.PI,t0=performance.now(),q=matchMedia('(prefers-reduced-motion:reduce)').matches?1:700,f=t=>{const k=clamp((t-t0)/q,0,1);yaw=a+(b-a)*k*k*(3-2*k);render();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 {let p=null;const c=$('gl');c.onpointerdown=e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!p)return;yaw+=(e.clientX-p[0])*.009;pitch=clamp(pitch+(e.clientY-p[1])*.005,-.35,.7);p=[e.clientX,e.clientY];ask()};c.onpointerup=c.onpointercancel=()=>p=null;c.onkeydown=e=>{const d={ArrowLeft:-.15,ArrowRight:.15}[e.key];if(d){yaw+=d;ask();e.preventDefault()}}}
 /* Speichern */
-let dl=null;const file=async(name,cv)=>{const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!dl&&!window.claude){const l=document.createElement('a'),u=URL.createObjectURL(b);l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('msg').textContent='Bild erstellt.';return}if(!dl){$('msg').textContent='Speichern geht in dieser Ansicht nicht. Mach stattdessen einen Screenshot.';return}try{await dl.save({filename:name,data:b});$('msg').textContent='Bild erstellt.'}catch{$('msg').textContent='Nicht gespeichert.'}};
+let dl=null;const file=async(name,cv)=>{const b=cv instanceof Blob?cv:await new Promise(r=>cv.toBlob(r,'image/png'));if(!dl&&!window.claude){const l=document.createElement('a'),u=URL.createObjectURL(b);l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('msg').textContent=name+' ist gespeichert.';return}if(!dl){$('msg').textContent='Speichern geht in dieser Ansicht nicht. Öffne die Seite direkt in Claude oder im Browser.';return}try{await dl.save({filename:name,data:b});$('msg').textContent=name+' ist gespeichert.'}catch{$('msg').textContent='Nicht gespeichert.'}};
 $('sv1').onclick=()=>{if(!gl)return;show(3);render();const a=$('gl'),c=document.createElement('canvas');c.width=a.width;c.height=a.height;const x=c.getContext('2d');x.fillStyle=getComputedStyle($('stage')).backgroundColor;x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0);file('pullover.png',c)};
 $('sv2').onclick=()=>{D=piece('v');const k=16,kh=Math.round(k*K.s/K.q),m=44,c=document.createElement('canvas');c.width=N*k+2*m;c.height=R*kh+2*m;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.save();x.translate(m,m);draw(x,k,kh);
  for(let i=0;i<=N;i++){x.fillStyle=(N-i)%10?'#0004':'#000';x.fillRect(i*k,0,(N-i)%10?1:2,R*kh)}for(let y=0;y<=R;y++){const t=(R-y)%10;x.fillStyle=t?'#0004':'#000';x.fillRect(0,y*kh,N*k,t?1:2)}x.restore();x.fillStyle='#000';x.font='15px sans-serif';x.textAlign='center';for(let i=10;i<=N;i+=10)x.fillText(i,m+(N-i+.5)*k,c.height-m+20);for(let y=10;y<=R;y+=10)x.fillText(y,y%2?c.width-m/2:m/2,m+(R-y+.5)*kh+5);x.textAlign='right';for(let y=1;y<=R;y+=10)x.fillText(y,c.width-8,m+(R-y+.5)*kh+5);file('strickschrift.png',c)};
+/* PDF */
+let lib;const getPDF=()=>lib||(lib=new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';e.onload=()=>ok(window.jspdf.jsPDF);e.onerror=()=>{lib=null;e.remove();no(Error('lib'))};document.head.append(e)}));
+const clean=t=>String(t).replace(/[„“”]/g,'"').replace(/[–−]/g,'-').replace(/[^\x20-\x7e\u00a0-\u00ff]/g,'').trim();
+const lum=h=>{const c=rgb(h);return .3*c[0]+.59*c[1]+.11*c[2]};
+function cover(){const w=1500,h=1180,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#f4b92e';x.fillRect(0,0,w,h);if(gl){frame(w,h,-.42,.08,0);x.drawImage($('gl'),0,0)}else{D=piece('v');const k=6,kh=Math.max(2,Math.round(k*K.s/K.q));x.translate((w-N*k)/2,(h-R*kh)/2);draw(x,k,kh)}const u=c.toDataURL('image/jpeg',.9);ask();return u}
+function makePDF(J){const d=new J({unit:'mm',format:'a4',compress:true}),yn=YARN[S.yarn],name=clean(S.title)||'Mein Pullover',INK=[23,21,43],SOFT=[95,92,108],L=18,WD=174;let y=0;
+ const font=(z,b,c=INK)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(z);d.setTextColor(...c)},tx=(t,x,Y,o)=>d.text(clean(t),x,Y,o),fill=h=>d.setFillColor(...(typeof h==='string'?rgb(h):h));
+ const page=t=>{d.addPage();font(18,1);tx(t,L,24);y=35},room=h=>{if(y+h>276){d.addPage();y=22}};
+ const para=(t,z=10.5,x=L,w=WD,c=INK)=>{font(z,0,c);for(const l of d.splitTextToSize(clean(t),w)){room(5);font(z,0,c);d.text(l,x,y);y+=z*.47}};
+ const dot=(c,x,Y,q=2.6)=>{fill(c);d.setDrawColor(120);d.setLineWidth(.2);d.circle(x,Y,q,'FD')};
+ /* Titelseite */
+ d.addImage(cover(),'JPEG',0,0,210,165.2);let z=34;font(z,1);while(d.getTextWidth(name)>WD&&z>16)font(--z,1);d.text(name,L,185);
+ font(13,0,SOFT);tx(`Pullover zum Selberstricken, ${CUT[S.cut].n==='Normal'?'gerader Schnitt':CUT[S.cut].n}, ${NECK[S.neck]}`,L,194);
+ const facts=[['Größe',`Für Brustumfang ${de(S.bust)} cm`,`Umfang ${de(N/K.s*2)}, Länge ${de(R/K.q+6)} cm`],['Maschenprobe',`${de(S.ms)} M × ${de(S.mr)} R`,'glatt rechts, 10 × 10 cm'],['Nadeln',`${yn.nd} mm`,`Bündchen ${yn.nk} mm`]];
+ facts.forEach((f,i)=>{const x=L+[0,72,128][i];font(10,0,SOFT);tx(f[0],x,210);font(13,1);tx(f[1],x,217);font(10,0);tx(f[2],x,223)});
+ font(10,0,SOFT);tx('Garn ('+yn.n+', etwa '+yn.m+' m je 100 g)',L,238);
+ DOC.m.slice(0,used()).map((v,i)=>[v,i]).filter(a=>a[0]>=.5).forEach(([v,i],n)=>{const x=L+(n%3)*58,Y=247+Math.floor(n/3)*14;dot(S.pal[i],x+3,Y,3);font(10.5,1);tx(i?'Farbe '+(i+1):'Grundfarbe',x+9,Y-.5);font(9.5,0,SOFT);tx(`${Math.max(5,Math.ceil(v/5)*5)} m, ca. ${Math.max(1,Math.ceil(v/yn.m*100))} g`,x+9,Y+4)});
+ /* Maße */
+ page('Schnitt und Maße');const bw=N/K.s,bh=R/K.q+6,al=K.SR/K.q+6,tw=K.T/K.s,cw=K.K/K.s,f=Math.min(84/bw,76/bh,76/al,72/tw),x0=L+8,b0=y+bh*f+6,line=(...p)=>{for(let i=2;i<p.length;i+=2)d.line(p[i-2],p[i-1],p[i],p[i+1])};
+ fill([243,241,236]);d.setDrawColor(...INK);d.setLineWidth(.5);
+ const nw=K.nk/K.s*f,nd=K.D/K.q*f,W=bw*f,H=bh*f;d.rect(x0,b0-H,W,H,'FD');d.setFillColor(255);d.setDrawColor(255);const mx=x0+W/2;d.lines([[0,nd*.35],[nw*.5-K.C/K.s*f/2,nd*.65],[K.C/K.s*f,0],[nw*.5-K.C/K.s*f/2,-nd*.65],[0,-nd*.35]],mx-nw/2,b0-H-.4,[1,1],'F');d.setDrawColor(...INK);line(mx-nw/2,b0-H,mx-nw/2,b0-H+nd*.35,mx-K.C/K.s*f/2,b0-H+nd,mx+K.C/K.s*f/2,b0-H+nd,mx+nw/2,b0-H+nd*.35,mx+nw/2,b0-H);
+ d.setLineWidth(.2);line(x0,b0-6*f,x0+W,b0-6*f);const am=b0-H+K.ar/K.q*f;line(x0,am,x0+4,am);line(x0+W-4,am,x0+W,am);
+ const sx=x0+W+18,sW=tw*f,sm=sx+sW/2,sH=al*f,c2=cw*f/2,k2=K.K2/K.s*f/2;d.setLineWidth(.5);d.setFillColor(243,241,236);d.lines([[2*c2,0],[0,-6*f],[k2-c2,0],[sW/2-k2,-(sH-6*f)],[-sW,0],[sW/2-k2,sH-6*f],[k2-c2,0]],sm-c2,b0,[1,1],'FD',true);d.setLineWidth(.2);line(sm-c2,b0-6*f,sm+c2,b0-6*f);
+ font(9.5,0);const cm_=v=>de(v)+' cm',mid={align:'center'};tx(cm_(bw),mx,b0+5,mid);tx(cm_(K.nk/K.s),mx,b0-H-2,mid);tx(cm_(bh),x0-2.5,b0-H/2,{angle:90});tx('Ausschnitt '+cm_(K.D/K.q)+' tief',mx,b0-H+nd+5,mid);tx('Marker: '+cm_(K.ar/K.q)+' unter der Schulter',mx,am+1,mid);tx(cm_(cw),sm,b0+5,mid);tx(cm_(tw),sm,b0-sH-2,mid);tx(cm_(al),sm+2,b0-sH/2,mid);font(10.5,1);tx('Vorderteil und Rückenteil',mx,b0+11,mid);tx('Ärmel (2×)',sm,b0+11,mid);y=b0+23;
+ font(13,1);tx('Technik',L,y);y+=6;para(DOC.tip);y+=4;font(13,1);tx('Abkürzungen',L,y);y+=6;para('M = Masche(n), R = Reihe(n). Hinreihe = Vorderseite, rechte Maschen. Rückreihe = Rückseite, linke Maschen.');y+=4;font(13,1);tx('Bevor du anfängst',L,y);y+=6;para('Strick eine Maschenprobe, wasch und miss sie. Trifft sie nicht die Angaben auf der Titelseite, nimm andere Nadeln oder rechne das Muster mit deinen Werten neu aus. Diese Anleitung ist automatisch berechnet und wurde noch nicht probegestrickt. Vergleich die Maße mit einem Pullover, der dir gut passt.');
+ /* Anleitung */
+ page('Anleitung');DOC.A.slice(1).forEach(([t,l])=>{room(24);font(13,1);tx(t,L,y);y+=6.5;l.forEach((q,i)=>{const n=(font(10.5,0),d.splitTextToSize(clean(q),WD-8).length);room(n*5);font(10.5,1);tx(i+1+'.',L,y);para(q,10.5,L+8,WD-8);y+=1.6});y+=4});
+ /* Strickschrift */
+ const ed=Object.keys(S.edits).length>0,P=[],full={n:N,h:R,at:(x,y)=>front[y*N+x]};
+ if(S.mode==='foto')P.push(['Vorderteil',piece('v'),1]);else if(S.mode==='uni'){if(ed)P.push(['Vorderteil',piece('v'),1])}else{if(ed)P.push(['Vorderteil',piece('v'),1],['Rückenteil',piece('h'),0]);else P.push(['Vorder- und Rückenteil',full,1]);P.push(['Ärmel',piece('a'),0])}
+ const SY=['','x','o','+','/','v'];
+ const neckline=(X,Y,w,h,lo,hi,a,b)=>{d.setDrawColor(200,30,60);d.setLineWidth(.6);for(let r=Math.max(K.r0,lo);r<hi;r++){const o=hole(r),pv=r===K.r0?0:hole(r-1);for(const g of[-1,1]){const p=N/2+g*o,q=N/2+g*pv;if(p>=a&&p<=b)d.line(X+(p-a)*w,Y-(r-lo)*h,X+(p-a)*w,Y-(r+1-lo)*h);const u=clamp(Math.min(p,q),a,b),v=clamp(Math.max(p,q),a,b);if(v>u)d.line(X+(u-a)*w,Y-(r-lo)*h,X+(v-a)*w,Y-(r-lo)*h)}}};
+ P.forEach(([t,p,nk])=>{D=p;const rows=[];let lo=p.h,hi=0;for(let r=0;r<p.h;r++){rows[r]=runs(r);if(rows[r].some(q=>q.c>0)){lo=Math.min(lo,r);hi=r+1}}if(hi<=lo){lo=0;hi=p.h}
+  page('Strickschrift: '+t);const a=K.s/K.q,w=Math.min(150/p.n,170/(p.h*a)),h=w*a,X=L+(WD-w*p.n)/2,Y=y+h*p.h;
+  rows.forEach((q,r)=>{let i=0;q.forEach(u=>{fill(u.c<0?[232,229,222]:S.pal[u.c]);d.rect(X+i*w,Y-(r+1)*h,u.n*w+.02,h+.02,'F');i+=u.n})});if(nk)neckline(X,Y,w,h,0,p.h,0,p.n);d.setDrawColor(...INK);d.setLineWidth(.3);d.rect(X,Y-h*p.h,w*p.n,h*p.h);
+  y=Y+9;let lx=L;S.pal.slice(0,used()).forEach((c,i)=>{if(!rows.some(q=>q.some(u=>u.c===i)))return;dot(c,lx+3,y-1.2);font(10,0);const l=(i?'Farbe '+(i+1):'Grundfarbe')+' = '+(i?SY[i]:'leer');tx(l,lx+7.5,y);lx+=d.getTextWidth(l)+13;if(lx>165){lx=L;y+=7}});if(lx>L)y+=8;
+  const alone=lo>0||hi<p.h;para(`${p.n} Maschen breit, ${p.h} Reihen hoch, gezählt ab dem Bündchen.`+(alone?` Muster in den Reihen ${lo+1} bis ${hi}, alle anderen Reihen einfarbig in der Grundfarbe.`:'')+' Hinreihen (ungerade) von rechts nach links lesen, Rückreihen (gerade) von links nach rechts.'+(nk?' Rote Linie: Halsausschnitt'+(p===full?' am Vorderteil, beim Rückenteil einfach durchstricken.':'.'):''),10);
+  const nc=Math.ceil(p.n/57),pc=Math.ceil(p.n/nc),mr=Math.floor(226/(3*a)),nr=Math.ceil((hi-lo)/mr),pr=Math.ceil((hi-lo)/nr);let no=0;
+  for(let R0=lo;R0<hi;R0+=pr)for(let c=0;c<nc;c++){const R1=Math.min(hi,R0+pr),b=p.n-c*pc,A0=Math.max(0,b-pc),n=b-A0,m=R1-R0;d.addPage();font(13,1);tx(`${t}, Blatt ${++no} von ${nc*Math.ceil((hi-lo)/pr)}`,L,18);font(10,0,SOFT);tx(`Reihe ${R0+1} bis ${R1}, Masche ${p.n-b+1} bis ${p.n-A0} von rechts`+(nc>1?(c===0?' (rechter Rand)':c===nc-1?' (linker Rand)':' (Mitte)'):''),L,24);
+   const w=Math.min(3.6,170/n,232/(m*a)),h=w*a,X=(210-w*n)/2,Y=30+h*m;
+   for(let r=R0;r<R1;r++){let i=0;rows[r].forEach(u=>{const f0=Math.max(i,A0),f1=Math.min(i+u.n,b);if(f1>f0&&u.c){fill(u.c<0?[222,218,210]:S.pal[u.c]);d.rect(X+(f0-A0)*w,Y-(r-R0+1)*h,(f1-f0)*w,h,'F')}i+=u.n})}
+   d.setDrawColor(165);d.setLineWidth(.06);for(let i=0;i<=n;i++)d.line(X+i*w,Y-m*h,X+i*w,Y);for(let r=0;r<=m;r++)d.line(X,Y-r*h,X+n*w,Y-r*h);d.setDrawColor(60);d.setLineWidth(.28);for(let i=0;i<=n;i++)if((p.n-A0-i)%10===0)d.line(X+i*w,Y-m*h,X+i*w,Y);for(let r=0;r<=m;r++)if((R0+r)%10===0)d.line(X,Y-r*h,X+n*w,Y-r*h);d.rect(X,Y-m*h,n*w,m*h);
+   d.setFont('helvetica','bold');d.setFontSize(h*2.5);for(let r=R0;r<R1;r++){let i=0;rows[r].forEach(u=>{if(u.c>0){d.setTextColor(lum(S.pal[u.c])>140?30:255);for(let q=Math.max(i,A0);q<Math.min(i+u.n,b);q++)d.text(SY[u.c],X+(q-A0+.5)*w,Y-(r-R0)*h-h*.24,{align:'center'})}i+=u.n})}
+   if(nk)neckline(X,Y,w,h,R0,R1,A0,b);font(6.5,0);for(let r=R0;r<R1;r++){const v=r+1;if(v%10===0||v%10===5||r===R0||r===R1-1){if(v%2)d.text(''+v,X+n*w+1.2,Y-(r-R0)*h-h*.2);else d.text(''+v,X-1.2,Y-(r-R0)*h-h*.2,{align:'right'})}}for(let i=0;i<n;i++){const v=p.n-A0-i;if(v%10===0||i===0||i===n-1)d.text(''+v,X+(i+.5)*w,Y+3.2,{align:'center'})}}});
+ const pg=d.getNumberOfPages();for(let i=2;i<=pg;i++){d.setPage(i);font(9,0,SOFT);d.text(name,L,289);d.text(`Seite ${i} von ${pg}`,210-L,289,{align:'right'})}
+ d.setProperties({title:name,subject:'Strickmuster Pullover'});return d}
+$('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;b.textContent='PDF wird erstellt …';await new Promise(r=>setTimeout(r,30));try{const J=await getPDF(),d=makePDF(J),n=(clean(S.title)||'Mein Pullover').replace(/[^\wäöüÄÖÜß -]/g,'').trim()||'Strickmuster';await file(n+'.pdf',d.output('blob'))}catch(e){console.error(e);$('msg').textContent=e.message==='lib'?'Der PDF-Baustein konnte nicht geladen werden. Prüf deine Internetverbindung und versuch es noch mal.':'Das PDF konnte nicht erstellt werden.'}b.disabled=false;b.textContent='Strickmuster als PDF';if(view===2||view===4)chart();knit()};
+$('title').oninput=()=>{S.title=$('title').value;save()};
+/* Vorlagen und Dateien */
+const safe=o=>{if(!o||typeof o!=='object'||!Array.isArray(o.pal))return null;const q={};for(const k in DEF)if(k in o)q[k]=o[k];q.pal=[...o.pal.filter(c=>/^#[0-9a-f]{6}$/i.test(c)),...PALS[0]].slice(0,6);
+ const lim={size:[20,100],pos:[0,100],con:[50,220],bri:[-80,80],k:[2,6],ms:[6,45],mr:[8,60],bust:[70,150],len:[38,85],span:[60,95]};for(const k in lim){const v=+q[k];if(Number.isFinite(v))q[k]=clamp(v,...lim[k]);else delete q[k]}
+ for(const[k,l]of[['mode',{...PATS,foto:1}],['yarn',YARN],['cut',CUT],['neck',NECK]])if(!Object.hasOwn(l,q[k]))delete q[k];for(const k of['dit','simp','two'])q[k]=!!(k in q?q[k]:DEF[k]);q.title=String(q.title??DEF.title).slice(0,50);if(!/^data:image\/(jpeg|png|webp);/.test(q.photo||''))q.photo=null;
+ const e={};for(const i in q.edits||{}){const v=+q.edits[i];if(/^\d+$/.test(i)&&v>=0&&v<6)e[i]=v|0}q.edits=e;if(!(Array.isArray(q.grid)&&q.grid.length===2&&q.grid.every(v=>v>0&&v<1000)))q.grid=null;q.row={v:1,h:1,a:1};return q};
+async function adopt(o){const q=safe(o);if(!q)return false;S={...DEF,...q};undo=[];if(S.photo){if(!await loadPhoto(S.photo,true)){S.photo=null;setImg(demo());kmeans()}}else{setImg(demo());kmeans()}geometry();ui();go();return true}
+const TK='pullover1-vorlagen';let T=[];try{T=JSON.parse(localStorage.getItem(TK))||[]}catch{}
+const copyS=()=>JSON.parse(JSON.stringify({...S,row:DEF.row}));
+const keep=()=>{try{localStorage.setItem(TK,JSON.stringify(T));return true}catch{return false}};
+function tpl(){const w=$('tpl');w.textContent='';T.forEach((t,i)=>{const a=document.createElement('span'),b=document.createElement('button'),x=document.createElement('button');b.textContent=t.title||'Vorlage';b.onclick=()=>adopt(t);x.textContent='×';x.ariaLabel='Vorlage '+b.textContent+' löschen';x.onclick=()=>{if(x.dataset.s){T.splice(i,1);keep();tpl()}else{x.dataset.s=1;x.textContent='Löschen?'}};a.append(b,x);w.append(a)})}
+$('tadd').onclick=()=>{const c=copyS();let n=c.title||'Mein Pullover',k=2;while(T.some(t=>t.title===n))n=(c.title||'Mein Pullover')+' '+k++;c.title=n;T.push(c);if(keep()){$('tmsg').textContent='Als "'+n+'" gesichert. Den Namen änderst du vorher unten bei "Speichern und drucken".'}else{T.pop();$('tmsg').textContent='Der Speicher ist voll oder gesperrt. Sicher den Entwurf unten als Datei.'}tpl()};
+$('jout').onclick=()=>file((clean(S.title)||'Pullover').replace(/[^\wäöüÄÖÜß -]/g,'').trim()+'.json',new Blob([JSON.stringify(copyS())],{type:'application/json'}));
+$('jin').onclick=()=>$('jf').click();
+$('jf').onchange=async()=>{const f=$('jf').files[0];$('jf').value='';if(!f)return;let ok=false;try{ok=await adopt(JSON.parse(await f.text()))}catch{}$('msg').textContent=ok?'Entwurf geladen.':'Diese Datei ist kein Entwurf aus dem Pullover-Simulator.'};
+tpl();
 const KEY='pullover1';let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},400)}
 function go(){build();upload();stats();knit();chart();ask();save()}
 async function start(d){let o=d&&d.pal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.pal){S={...DEF,...o,row:{...DEF.row,...o.row}};if(!CUT[S.cut])S.cut='normal';if(!o.grid){const f=o.g==='grob'?[1.3,1.8]:o.g==='mittel'?[1.8,2.6]:[2.8,4];S.old=f}}
  setImg(demo());if(S.photo){if(!await loadPhoto(S.photo,true)){S.photo=null;kmeans()}}else kmeans();if(!S.pal)defPal();
  if(gl)try{initGL()}catch(e){console.error(e);$('err').hidden=false}else $('err').hidden=false;
- geometry();if(S.old){S.grid=[Math.round(cm.w*S.old[0]/2)*2,Math.round(cm.h*S.old[1])];delete S.old;delete S.g}ui();dirty=false;go();const ro=new ResizeObserver(()=>{ask();chart()});ro.observe($('stage'))}
+ geometry();if(S.old){S.grid=[Math.round(cm.w*S.old[0]/2)*2,Math.round(cm.h*S.old[1])];delete S.old;delete S.g}ui();dirty=false;go();const ro=new ResizeObserver(()=>{ask();chart()});ro.observe($('stage'));setTimeout(()=>getPDF().catch(()=>{}),2500)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 $('gl').addEventListener('webglcontextlost',e=>e.preventDefault());$('gl').addEventListener('webglcontextrestored',()=>{initGL();geometry();upload();ask()});

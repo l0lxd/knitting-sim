@@ -5,11 +5,13 @@ Webseite zum Entwerfen handstrickbarer Pullover: Foto oder Muster wählen, auf e
 - 3D-Ansicht mit einzelnen Maschen (WebGL 2)
 - Strickschrift zum Bearbeiten, Export als PNG mit Raster
 - Berechnete Anleitung und Garnbedarf
+- Export als Strickmuster-PDF (A4) mit Titelbild, Schnittmaßen, Anleitung und Strickschrift mit Symbolen
+- Eigene Vorlagen im Browser, Entwürfe als JSON-Datei sichern und laden
 - Reihenzähler, der pro Reihe Farben, Maschenzahl und Technik (Fair Isle oder Intarsie) zeigt
 
 ## Starten
 
-`index.html` im Browser öffnen. Kein Build, keine Installation. Fotos werden nur lokal im Browser verarbeitet. Die Schrift kommt von Google Fonts.
+`index.html` im Browser öffnen. Kein Build, keine Installation. Fotos werden nur lokal im Browser verarbeitet. Die Schrift kommt von Google Fonts, der PDF-Baustein jsPDF 2.5.1 von cdnjs.
 
 Als Webseite: im Repo unter Settings > Pages den Branch `main` und den Ordner `/ (root)` wählen.
 
