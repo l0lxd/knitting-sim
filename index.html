@@ -209,7 +209,10 @@ const ask=()=>{if(!dirty){dirty=true;requestAnimationFrame(render)}};
 /* Strickschrift */
 let cz=1,D=null;
 const runs=y=>{const o=[];for(let x=0;x<D.n;x++){const c=D.at(x,y),l=o[o.length-1];if(l&&l.c===c)l.n++;else o.push({c,n:1})}return o};
-const kind=q=>{const a=q.filter(r=>r.c>=0),u=new Set(a.map(r=>r.c)).size;let f=0;for(let i=1;i<a.length-1;i++)f=Math.max(f,a[i].n);return{u,f,b:a.length,t:u<2?0:u===2&&(f<=9||a.length>7)?1:2}};
+const kind=q=>{const a=q.filter(r=>r.c>=0),u=new Set(a.map(r=>r.c)).size;let f=0;for(let i=1;i<a.length-1;i++)f=Math.max(f,a[i].n);
+ const L={},gap={};let g=0,x=0;for(const z of a){if(z.c in L){const w=x-L[z.c];g=Math.max(g,w);gap[z.c]=(gap[z.c]||0)+w}x+=z.n;L[z.c]=x}
+ /* t: 0 einfarbig, 1 Fäden mitführen (ein Knäuel je Farbe), 2 Intarsie (ein Knäuel je Fläche) */
+ return{u,f,g,gap,b:a.length,t:u<2?0:S.mode!=='foto'||u<4&&(f<=9||a.length>7)||a.length>12?1:2}};
 function chart(){if(view===3)return;const pt=view===4?part:'v';D=piece(pt);const W=$('wrap'),n=D.n,h=D.h,asp=K.s/K.q,fit=Math.min((W.clientWidth-24)/n,W.clientHeight/(h*asp)),cw=view===4?Math.max(fit,(W.clientWidth-24)/n)*(cz>1?cz:1):fit*cz,k=clamp(Math.ceil(cw*(devicePixelRatio||1)),2,12),c=$('chart'),kh=Math.max(2,Math.round(k*asp));c.width=n*k;c.height=h*kh;c.style.width=n*cw+'px';c.style.height=h*cw*asp+'px';const x=c.getContext('2d');draw(x,k,kh);
  if(cw>2.4){x.fillStyle='#0003';if(cw>4){for(let i=0;i<n;i++)x.fillRect(i*k,0,1,c.height);for(let y=0;y<h;y++)x.fillRect(0,y*kh,c.width,1)}x.fillStyle='#0006';for(let i=10;i<n;i+=10)x.fillRect((n-i)*k,0,1,c.height);for(let y=10;y<h;y+=10)x.fillRect(0,(h-y)*kh,c.width,1)}
  if(view===4){const r=h-S.row[part];x.fillStyle='#0008';x.fillRect(0,(r+1)*kh,c.width,c.height);const b=Math.max(2,Math.round(kh*.35));x.fillStyle='#ff2d6f';x.fillRect(0,r*kh-b,c.width,b);x.fillRect(0,(r+1)*kh,c.width,b);W.scrollTop=(r+.5)*cw*asp-W.clientHeight/2}}
@@ -218,7 +221,7 @@ function knit(){if(view!==4)return;D=piece(part);const y=S.row[part]=clamp(Math.
  $('rn').value=y;$('rn').max=D.h;$('ro').textContent='von '+D.h;$('dir').textContent=hin?'Hinreihe: rechte Maschen, Strickschrift von rechts nach links':'Rückreihe: linke Maschen, Strickschrift von links nach rechts';
  $('seq').innerHTML=q.map(r=>r.c<0?`<span class="gap">Ausschnitt, ${r.n} M</span>`:`<span><i style="background:${S.pal[r.c]}"></i>${r.n}</span>`).join('');
  const nt=[];if(part==='v'&&y===K.r0+1)nt.push(`Jetzt die mittleren ${K.C} Maschen für den Hals abketten.`);if(part==='v'&&y>K.r0+1)nt.push('Beide Schulterseiten getrennt stricken.');if(part==='a'&&K.inc.includes(y-1))nt.push('Je 1 Masche an beiden Rändern zunehmen (ist schon mitgezählt).');if(part!=='a'&&y===R-K.ar+1)nt.push('An beiden Rändern einen Marker für den Ärmel setzen.');
- nt.push(['Einfarbige Reihe.','Fair Isle: beide Fäden mitführen'+(k.f>5?`, längster Faden ${k.f} M, alle 4 bis 5 M einweben.`:'.'),`Intarsie: für jede Fläche ein eigenes Knäuel (${k.b}), Fäden beim Wechsel verkreuzen.`][k.t]);$('how').textContent=nt.join(' ')}
+ nt.push(['Einfarbige Reihe.',`${k.u===2?'Fair Isle: beide':'Alle '+k.u} Fäden mitführen, ein Knäuel pro Farbe`+(k.g>5?`. Längster Faden ${k.g} M: alle 3 bis 5 M einweben.`:'.'),`Intarsie: für jede Fläche ein eigenes Knäuel (${k.b}), Fäden beim Wechsel verkreuzen.`][k.t]);$('how').textContent=nt.join(' ')}
 const step=d=>{S.row[part]=clamp(S.row[part]+d,1,D.h);knit();chart();save()};
 $('rp').onclick=()=>step(1);$('rm').onclick=()=>step(-1);$('rn').onchange=()=>{S.row[part]=+$('rn').value||1;knit();chart();save()};
 let stroke=null;
@@ -233,10 +236,10 @@ const center=()=>{const w=$('wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2
 $('cz').onclick=()=>{cz=cz===1?2.5:cz===2.5?5:1;chart();center()};
 
 const de=v=>String(Math.round(v*10)/10).replace('.',',');let plain='',DOC={};
-function stats(){D=piece('v');let mu=0,mb=0,c=[0,0,0];for(let y=0;y<R;y++){const k=kind(runs(y));mu=Math.max(mu,k.u);c[k.t]++;if(k.t===2)mb=Math.max(mb,k.b)}const yn=YARN[S.yarn],cust=S.ms!==yn.s;
- $('s1').textContent=N;$('s2').textContent=R;$('s3').textContent=mu;$('s4').textContent=c[2]?'bis '+mb:Math.min(2,mu);
- $('tip').textContent=!c[1]&&!c[2]?(mu<2?'Einfarbig glatt rechts, ideal als erster Pullover.':''):!c[2]?'Komplett in Fair Isle: nie mehr als zwei Farben in der Hand. Webe Fäden über 5 Maschen auf der Rückseite ein.':`${c[2]} Reihen in Intarsie (große Flächen, je Fläche ein Knäuel)`+(c[1]?`, ${c[1]} Reihen in Fair Isle (zwei Fäden mitführen)`:'')+'. '+(mb>12?'Das sind sehr viele Knäuel: nimm weniger Farben, mach das Motiv größer oder stick kleine Details später im Maschenstich auf.':'Einzelne kleine Details kannst du auch am Ende im Maschenstich aufsticken.');
- const cnt=Array(6).fill(0),add=(p,f)=>{const d=piece(p);for(let y=0;y<d.h;y++)for(let x=0;x<d.n;x++){const v=d.at(x,y);if(v>=0)cnt[v]+=f}};add('v',1);add('h',1);add('a',2);
+function stats(){D=piece('v');let mu=0,mb=0,c=[0,0,0],m3=0,mg=0;for(let y=0;y<R;y++){const k=kind(runs(y));mu=Math.max(mu,k.u);c[k.t]++;if(k.t===2)mb=Math.max(mb,k.b);if(k.t===1){m3=Math.max(m3,k.u);mg=Math.max(mg,k.g)}}const yn=YARN[S.yarn],cust=S.ms!==yn.s;
+ $('s1').textContent=N;$('s2').textContent=R;$('s3').textContent=mu;$('s4').textContent=mu;
+ $('tip').textContent=!c[1]&&!c[2]?(mu<2?'Einfarbig glatt rechts, ideal als erster Pullover.':''):(c[1]?`${c[1]} Reihen mit mitgeführten Fäden: ein Knäuel pro Farbe reicht. Der längste Faden auf der Rückseite geht über ${mg} Maschen${mg>5?', also alle 3 bis 5 Maschen einweben':''}. `:'')+(m3>2?'In manchen Reihen führst du '+m3+' Fäden mit: das wird dicker, langsamer und schnell zu fest, also locker stricken. ':'')+(c[2]?`${c[2]} Reihen haben große, ruhige Flächen: dort bleibt der Stoff mit Intarsie dünner, das braucht bis zu ${mb} kleine Knäuel. Mitführen geht auch, dann mit vielen eingewebten Stellen.`:'');
+ const cnt=Array(6).fill(0),add=(p,f)=>{const d=piece(p);for(let y=0;y<d.h;y++)for(let x=0;x<d.n;x++){const v=d.at(x,y);if(v>=0)cnt[v]+=f}const D0=D;D=d;for(let y=0;y<d.h;y++){const k=kind(runs(y));if(k.t===1)for(const c in k.gap)cnt[c]+=k.gap[c]/4.2*f}D=D0};add('v',1);add('h',1);add('a',2);
  const q6=6*K.q;cnt[0]+=2*N*q6+2*K.K*q6+K.col*(S.neck==='roll'?20:3)*K.q;const m=cnt.map(v=>v*.42/K.s/10*1.15);
  DOC.m=m;DOC.tip=$('tip').textContent;$('need').innerHTML=m.slice(0,used()).map((v,i)=>v<.5?'':`<div><i style="background:${S.pal[i]}"></i>${i?'Farbe '+(i+1):'Grundfarbe'}<b>${Math.max(5,Math.ceil(v/5)*5)} m, etwa ${Math.max(1,Math.ceil(v/yn.m*100))} g</b></div>`).join('');
  const mus=S.mode==='foto'||S.mode==='uni'?'einfarbig in der Grundfarbe':'nach der Strickschrift',rib='Hinreihe: 2 M rechts, *2 M links, 2 M rechts*, ab * wiederholen. Rückreihe: 2 M links, *2 M rechts, 2 M links*, ab * wiederholen.',s1=K.z-K.x;
@@ -268,7 +271,7 @@ $('pick').onclick=()=>$('file').click();
 const loadPhoto=(url,keep)=>new Promise(res=>{const i=new Image;i.onload=()=>{setImg(i);S.photo=keep?url:img.toDataURL('image/jpeg',.82);kmeans();if(!keep){S.mode='foto';S.size=Math.round(clamp(38*img.width/img.height/cm.w*100,20,80));S.pos=50;S.edits={};undo=[];defPal()}res(true)};i.onerror=()=>res(false);i.src=url});
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const u=URL.createObjectURL(f),ok=await loadPhoto(u);URL.revokeObjectURL(u);$('file').value='';if(!ok){$('pick').textContent='Bild nicht lesbar, anderes wählen';return}$('pick').textContent='Anderes Foto';ui();go()};
 const BING=JSON.parse($('binges').textContent);$('bing').onclick=()=>adopt(BING);
-$('bild').onclick=()=>{S.photo=null;S.mode='foto';S.size=86;S.pos=42;S.edits={};undo=[];setImg(demo());kmeans();defPal();ui();go()};
+$('bild').onclick=()=>{S.photo=null;S.mode='foto';Object.assign(S,{size:86,pos:42,con:100,bri:0,k:4,dit:false,simp:true,two:false});S.edits={};undo=[];setImg(demo());kmeans();defPal();ui();go()};
 const show=v=>{view=v;$('ttl').hidden=v===3&&zi>0;$('v3').ariaPressed=v===3;$('v2').ariaPressed=v===2;$('v4').ariaPressed=v===4;$('go').hidden=v!==4;$('gl').hidden=$('z3').hidden=v!==3;$('wrap').hidden=$('z2').hidden=v===3;$('penbox').hidden=v!==2;if(v===4)$('chart').style.touchAction='auto';else $('chart').style.touchAction=$('draw').ariaPressed==='true'?'none':'auto';cz=1;knit();$('err').hidden=!!gl||v!==3;chart();ask()};
 $('v3').onclick=()=>show(3);$('v2').onclick=()=>show(2);$('v4').onclick=()=>show(4);
 $('zoom').onclick=()=>{zi=(zi+1)%3;$('zoom').textContent=zi===2?'Ganz':'Näher';ask()};
